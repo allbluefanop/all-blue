@@ -84,11 +84,14 @@ export interface Crew {
 export interface Poneglyph {
   id: string
   name: string
-  place: string
+  /** Absent : l'œuvre ne nomme pas l'île. */
+  place?: string
   kind: 'road' | 'historique'
   ch: number
   status: string
   text: string
   /** Suite de l'histoire de la pierre, révélée à `ch`. */
-  later?: { ch: number; text: string }
+  later?: { ch: number; text: string }[]
+  /** Chapitre où l'on apprend qu'elle est ailleurs : cette ligne disparaît. */
+  until?: number
 }

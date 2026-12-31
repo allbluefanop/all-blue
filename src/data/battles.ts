@@ -358,7 +358,7 @@ export const BATTLES: Battle[] = [
     after: [{ ch: 1053, text: "Law et Kid sont mis à prix pour 3 milliards chacun, comme Luffy." }] },
   { id: 'law-teach', ch: 1063, end: 1081, title: 'Law contre Barbe Noire', place: 'winner', faces: [['law', 'bepo'], ['teach']], img: im(1093, 'Trafalgar Law', undefined, 'winner-1093'),
     rounds: [{ name: 'Le duel', ch: [1063, 1064], ep: [1093, 1093] }, { name: "L'issue", ch: [1081, 1081] }],
-    stakes: "Law possède les copies de trois Road Ponéglyphes. Barbe Noire en a d'autres. Celui qui gagne prend tout.",
+    stakes: "Law possède des copies de Road Ponéglyphes, dont celle de Kaido. Barbe Noire les veut. Celui qui gagne prend tout.",
     phases: [
       { ch: 1063, title: 'Une embuscade', text: "Tout l'équipage de Barbe Noire attend sur l'île du Vainqueur. Presque tous ses capitaines ont désormais un fruit du démon. L'un d'eux change Law en femme pendant un moment. Son Haki l'en débarrasse." },
       { ch: 1064, title: 'Éveil contre séisme', text: "Law coupe Teach de l'intérieur et l'étonne vraiment. Seul au milieu d'un équipage entier, il tient quand même. Le duel ravage l'île." },

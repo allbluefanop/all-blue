@@ -233,7 +233,7 @@ export function App() {
       </nav>
 
       {menu === 'crews' && <CrewPanel {...{ limit, crews }} onCrews={setCrews} onVoyage={(id) => voyage(id, true)} onLog={setLog} onClose={() => setMenu(null)} />}
-      {menu === 'layers' && <LayerPanel layers={layers} onLayers={setLayers} onTab={openBook} onClose={() => setMenu(null)} />}
+      {menu === 'layers' && <LayerPanel limit={limit} onPlace={(id) => { setMenu(null); select(id) }} layers={layers} onLayers={setLayers} onTab={openBook} onClose={() => setMenu(null)} />}
       {menu === 'ambience' && <AmbiencePanel value={ambience} onChange={changeAmbience} onClose={() => setMenu(null)} progress={progress ? labelOf(progress) : t('À choisir')} onProgress={() => setAsking(true)} onTab={openBook} onIntro={() => { setMenu(null); setSelected(null); setOpening(true) }} />}
       {menu === 'bounties' && <BountyWall limit={limit} onClose={() => setMenu(null)} onVoyage={(id) => voyage(id, true)} onWho={(id) => { setSpot({ tab: 'people', id }); setMenu('codex') }} />}
 

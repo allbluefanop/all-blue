@@ -54,7 +54,7 @@ for (const c of CREWS) {
     if (place && place.ch > seen) fail(`${c.id} : ${s.place} est révélé (${place.ch}) après l'étape (${seen})`)
   }
 }
-for (const p of PONEGLYPHS) if (!PLACE.has(p.place)) fail(`${p.id} : lieu inconnu`)
+for (const p of PONEGLYPHS) if (p.place && !PLACE.has(p.place)) fail(`${p.id} : lieu inconnu`); else if (p.place && PLACE.get(p.place)!.ch > p.ch) fail(`${p.id} : connu avant son lieu`)
 const file = (path: string) => { if (!existsSync(new URL(`../public/images/${path}`, import.meta.url))) fail(`image absente : ${path}`) }
 for (const c of CREWS) for (const m of c.members) {
   if (!CAST.some((p) => p.id === m.photo)) fail(`${m.name} : absent de cast.ts`)

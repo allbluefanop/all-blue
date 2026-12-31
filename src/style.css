@@ -50,7 +50,9 @@ small, .meta { font-size: .84rem; color: var(--soft); }
 .mark:hover i { transform: scale(1.35); }
 .mark.on i { background: var(--red); transform: scale(1.6); }
 .mark.on b { color: var(--straw); }
-.mark[data-flag='road'] i, .mark[data-flag='stone'] i { border-radius: 2px; width: 16px; height: 16px; left: -8px; top: -8px; }
+.mark[data-flag='both'] i { background: linear-gradient(135deg, var(--red) 50%, #3f7dff 50%); }
+.stones { display: grid; padding: 4px 0 12px 32px; border-bottom: 1px solid #140f1f2e; } .stones :is(button, div) { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 5px 8px; text-align: left; } .stones button:hover { background: var(--straw); } .stones i { flex: none; width: 20px; height: 20px; border: 3px solid var(--ink); background: #3f7dff; } .stones [data-kind='road'] { background: var(--red); } .panel .none { padding: 10px 0; }
+.mark[data-flag='both'] i, .mark[data-flag='road'] i, .mark[data-flag='stone'] i { border-radius: 2px; width: 16px; height: 16px; left: -8px; top: -8px; }
 .mark[data-flag='road'] i, .key[data-k='poneglyphs'] { background: var(--red); }
 .mark[data-flag='stone'] i { background: #3f7dff; }
 .mark[data-flag='territory'] i, .key[data-k='territories'] { background: #b04be0; }

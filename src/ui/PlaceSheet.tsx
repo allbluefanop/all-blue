@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { t } from '../i18n/index.ts'
 import { DEPTH } from '../data/depth.ts'
-import { CREWS, PONEGLYPHS, type Place } from '../data/index.ts'
+import { CREWS, stonesAt, type Place } from '../data/index.ts'
 import { IMAGES, creditOf } from '../data/images.ts'
 import { PEOPLE } from '../data/people.ts'
 import { BY_FACE, PERSON } from './family.ts'
@@ -18,7 +18,7 @@ export function PlaceSheet({ place, limit, onClose, onWho, onJump, onReport }: {
   const deep = (DEPTH[place.id] ?? []).filter((l) => l.ch <= limit)
   const hidden = place.lore.length - lore.length + (DEPTH[place.id]?.length ?? 0) - deep.length
   const facts = (place.facts ?? []).filter(([, , ch]) => (ch ?? 0) <= limit)
-  const stones = PONEGLYPHS.filter((p) => p.place === place.id && p.ch <= limit)
+  const stones = stonesAt(limit).filter((p) => p.place === place.id)
   const images = (IMAGES[place.id] ?? []).filter((i) => (i.ch ?? 0) <= limit)
   const people = (PEOPLE[place.id] ?? []).filter(([, , ch]) => ch <= limit)
   const base = `${import.meta.env.BASE_URL}images/`
@@ -57,7 +57,7 @@ export function PlaceSheet({ place, limit, onClose, onWho, onJump, onReport }: {
         </ul></section>}
 
         {stones.length > 0 && <section><h3>{t('Ponéglyphes')}</h3>
-          {stones.map((p) => <div key={p.id} className={`stone ${p.kind}`}><h4>{p.name}</h4><p className="meta">{p.status}</p><p>{p.text}{p.later && p.later.ch <= limit && ` ${p.later.text}`}</p></div>)}
+          {stones.map((p) => <div key={p.id} className={`stone ${p.kind}`}><h4>{p.name}</h4><p className="meta">{p.status}</p><p>{[p.text, ...(p.later ?? []).filter((l) => l.ch <= limit).map((l) => l.text)].join(' ')}</p></div>)}
         </section>}
 
         {lore.length > 0 && !more && <button className="primary" onClick={() => setMore(true)}>{t('En savoir plus')} ({lore.length + deep.length})</button>}

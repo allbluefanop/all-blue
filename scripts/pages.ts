@@ -5,7 +5,7 @@
  * Anti-spoiler : seul ce que l'on sait à la première apparition est visible. La suite est repliée, chapitre par chapitre, et exclue des extraits de Google.
  */
 import { readFileSync } from 'node:fs'
-import { ARCS, PLACES } from '../src/data/index.ts'
+import { ARCS, PLACES, stonesAt } from '../src/data/index.ts'
 import { BATTLES } from '../src/data/battles.ts'
 import { CAST, GROUPS } from '../src/data/cast.ts'
 import { CHARACTERS } from '../src/data/codex.ts'
@@ -44,7 +44,7 @@ function sheets(l: Lang, tr: (s: string) => string): Sheet[] {
   const parts = (list: readonly Part[]) => list.map((p) => ({ ch: p.ch, title: p.title && tr(p.title), text: tr(p.text) })).sort((a, b) => a.ch - b.ch)
   const lands = PLACES.map((p): Sheet => {
     const img = [...(IMAGES[p.id] ?? [])].sort((a, b) => (a.ch ?? 0) - (b.ch ?? 0))[0]
-    return { kind: 'place', id: p.id, ch: p.ch, name: tr(p.name), lead: tr(p.short), img: img && { src: img.src, alt: tr(img.alt) }, parts: parts([...p.lore, ...(DEPTH[p.id] ?? [])]),
+    return { kind: 'place', id: p.id, ch: p.ch, name: tr(p.name), lead: tr(p.short), img: img && { src: img.src, alt: tr(img.alt) }, parts: parts([...p.lore, ...(DEPTH[p.id] ?? []), ...stonesAt(Infinity).filter((s) => s.place === p.id).flatMap((s) => [{ ch: s.ch, title: s.name, text: s.text }, ...(s.later ?? []).map((x) => ({ ch: x.ch, title: s.name, text: x.text }))])]),
       facts: [[w.sea, tr(p.sea)], [w.first, `${w.chapter} ${p.ch}`], ...(p.facts ?? []).filter(([, , ch]) => !ch || ch <= p.ch).map(([k, v]): [string, string] => [tr(k), tr(v)])] }
   })
   /** Longueur mesurée en français : la même liste dans toutes les langues. */

@@ -70,7 +70,7 @@ export const PARADISE: Place[] = [
       { ch: 287, title: 'Norland et Calgara', text: "Norland sauve les Shandias d'une épidémie et devient l'ami de leur guerrier Calgara. La cloche devait guider son retour, mais l'île s'est envolée. Leurs descendants se battent depuis pour leur terre." },
       { ch: 279, title: 'Dieu face au caoutchouc', text: "Ener, homme-foudre, compte anéantir l'île et partir vers la Lune. Luffy est immunisé contre l'électricité, ce qui lui vaut l'une des plus célèbres grimaces de la série." },
       { ch: 299, title: 'La cloche sonne', text: "Luffy frappe la cloche d'or pour que Cricket l'entende depuis la mer. La cité existait. La guerre s'arrête." },
-      { ch: 301, title: 'Le message de Roger', text: "Robin trouve un texte de Roger en écriture ancienne à côté du Ponéglyphe. On apprendra plus tard que Kozuki Oden l'a gravé." },
+      { ch: 301, title: 'Le message de Roger', text: "Robin trouve un texte de Roger en écriture ancienne à côté du Ponéglyphe." },
     ] },
   { id: 'longring', name: 'Long Ring Long Land', sea: 'Paradise', biome: 'plaine', lon: 77, lat: -3, size: 1.8, prio: 3, ch: 304, pos: 'estimee',
     short: "Une prairie où tout pousse en longueur, animaux compris.",

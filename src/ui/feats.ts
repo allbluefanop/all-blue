@@ -1,4 +1,4 @@
-import { CREWS, PLACE, PLACES, PONEGLYPHS, type Place } from '../data/index.ts'
+import { CREWS, PLACE, PLACES, stonesAt } from '../data/index.ts'
 import { BATTLES } from '../data/battles.ts'
 import { t } from '../i18n/index.ts'
 import type { Notebook } from '../notebook.ts'
@@ -42,7 +42,7 @@ export const FEATS: Feat[] = [
   { id: 'blues', icon: 'globe', ch: 392, name: t('Les quatre mers'), text: t('Visiter un lieu dans chacune des quatre Blue'), at: (b) => [BLUES.filter((s) => b.places.some((id) => PLACE.get(id)?.sea === s)).length, 4] },
   { id: 'ciel', icon: 'globe', ch: 237, name: t('Plus près du soleil'), text: t('Visiter une île du ciel'), at: (b) => [Math.min(1, b.places.filter((id) => PLACE.get(id)?.level?.kind === 'ciel').length), 1] },
   { id: 'fond', icon: 'globe', ch: 608, name: t('Dix mille mètres sous les mers'), text: t("Visiter l'île des Hommes-Poissons"), at: visited(['gyojin']) },
-  { id: 'pierres', icon: 'globe', ch: 818, name: t('Lecteur de pierres'), text: t("Visiter tous les lieux où l'on connaît un Road ponéglyphe"), at: (b, limit) => visited([...new Set(PONEGLYPHS.filter((p) => p.kind === 'road' && p.ch <= limit && (PLACE.get(p.place) as Place).ch <= limit).map((p) => p.place))])(b) },
+  { id: 'pierres', icon: 'globe', ch: 818, name: t('Lecteur de pierres'), text: t("Visiter tous les lieux où l'on connaît un Road ponéglyphe"), at: (b, limit) => visited([...new Set(stonesAt(limit).filter((p) => p.kind === 'road').map((p) => p.place!))])(b) },
   { id: 'voyage', icon: 'crew', name: t('Compagnon de route'), text: t("Suivre un voyage jusqu'au bout"), at: (b) => [b.trips.length, 1] },
   { id: 'sillages', icon: 'crew', ch: 498, name: t('Dans tous les sillages'), text: t("Suivre 5 voyages différents jusqu'au bout"), at: (b) => [b.trips.length, 5] },
   { id: 'curieux', icon: 'book', name: t('Curieux'), text: t('Lire 10 fiches de personnages'), at: pages('people', 10) },

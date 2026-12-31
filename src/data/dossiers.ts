@@ -89,6 +89,7 @@ export const DOSSIERS: Dossier[] = [
       { ch: 818, title: 'Les quatre pierres rouges', text: 'Les Road Ponéglyphes donnent chacun un point. Au croisement des quatre se trouve Laugh Tale.', img: { src: 'hist/770.webp', alt: 'Un Ponéglyphe et la silhouette des Kozuki', ep: 770 } },
       { ch: 818, title: 'Le clan Kozuki', text: "Ce sont des tailleurs de pierre de Wano qui les ont gravés, il y a huit cents ans. Le savoir s'est transmis de père en fils jusqu'à Oden, qui n'a pas eu le temps de l'enseigner à son fils." },
       { ch: 820, title: "Des copies suffisent", text: "On peut décalquer un Ponéglyphe sur du papier. Un équipage n'a donc pas besoin de garder la pierre, seulement d'arriver jusqu'à elle." },
+      { ch: 850, title: "Une trentaine dans le monde", text: "Tamago, chez Big Mom, en compte environ trente. Neuf racontent la véritable histoire. Quatre sont rouges et mènent à la dernière île. Beaucoup n'ont encore jamais été montrées." },
       { ch: 967, title: "La voix de toute chose", text: "Roger ne savait pas lire les Ponéglyphes. Il les entendait. Oden, lui, savait les lire, et a voyagé avec lui pour cette raison." },
       { ch: 1057, title: 'Il en manque une', text: "Luffy a les copies de Zou, de Big Mom et de Kaido. La quatrième a disparu de l'Île des Hommes-Poissons. On parle d'un homme marqué par une brûlure.", img: { src: 'laughtale-968.webp', alt: 'Le rire de Gol D. Roger', ep: 968 } },
     ] },
