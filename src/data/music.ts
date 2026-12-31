@@ -61,6 +61,9 @@ export const THEMES: Theme[] = [
   { kind: 'ed', n: 23, title: 'Sono Mirai', by: 'Jisoku 36km/h', year: 2026, ep: [1156], id: 1886305316 },
 ]
 
+/** Intro du site : « We Are! », le premier générique, puis deux thèmes de mer si le visiteur s'attarde. */
+export const THEME_SONG = [1772211459, 1830952638, 1830952643]
+
 export interface Album { id: number; title: string; jp: string; year: number; ch: number }
 /** Albums de musiques de fond, composées surtout par Kohei Tanaka et Shiro Hamaguchi. */
 export const ALBUMS: Album[] = [

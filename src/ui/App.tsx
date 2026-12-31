@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { t } from '../i18n/index.ts'
 import { setMood, setSound, setVolumes } from '../sound.ts'
 import { playMusic, setMusicVolume, stopMusic, wakeMusic } from '../music.ts'
-import { tracksFor } from '../data/music.ts'
+import { THEME_SONG, tracksFor } from '../data/music.ts'
 import { CREWS, PLACE } from '../data/index.ts'
 import { Globe, type Layers, type Phase } from '../globe/Globe.ts'
 import { AmbiencePanel, loadAmbience, saveAmbience, type Ambience } from './AmbiencePanel.tsx'
@@ -173,6 +173,9 @@ export function App() {
 
   // L'adresse suit la page ouverte : elle se partage, et le bouton retour du navigateur fonctionne
   const ready = !!progress && !opening && !asking && !boarding
+  // La musique de l'intro accompagne le visiteur jusqu'au globe, puis s'efface
+  const theme = useRef(false)
+  useEffect(() => { if (ready && theme.current) { theme.current = false; stopMusic() } }, [ready])
   const arrived = useRef(false)
   const locked = ready && !!want && (entry(want.to)?.ch ?? 0) > limit
   useEffect(() => {
@@ -252,7 +255,7 @@ export function App() {
       {place && <PlaceSheet key={place.id} onReport={() => openBook('contact')} place={place} limit={limit} onClose={() => setSelected(null)} onWho={(id) => { setSpot({ tab: 'people', id }); setMenu('codex') }}
         onJump={(ch, crew) => { setView(Math.min(limit, Math.round(ch))); setCrews((c) => new Set(c).add(crew)) }} />}
       {ready && <FeatToast limit={limit} />}
-      {opening && <Intro onShot={shoot} onDone={() => setOpening(false)} />}
+      {opening && <Intro music={ambience.music} onMusic={() => { theme.current = true; playMusic(THEME_SONG, 2.5) }} onShot={shoot} onDone={() => setOpening(false)} />}
       {boarding && !failed && <Boarding key={limit} load={load} again={entered > 0} onDone={() => setEntered(limit)} />}
       {locked && <Locked onProgress={() => setAsking(true)} onClose={() => setWant({ to: null })} />}
       {asking && !opening && <ProgressDialog current={progress} onDone={done} />}

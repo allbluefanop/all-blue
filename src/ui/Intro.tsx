@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { t } from '../i18n/index.ts'
+import { Icon } from './Icon.tsx'
 import { Logo } from './Logo.tsx'
 
 const KING = `${import.meta.env.BASE_URL}images/persos/roger-gold.webp`
@@ -14,20 +15,22 @@ export const setIntro = (on: boolean) => { try { if (on) localStorage.removeItem
 /** Durée de chaque plan avant le titre, en ms. Rien ici ne dépasse le premier chapitre. */
 const SHOTS = [2900, 4300, 3300]
 
-export function Intro({ onShot, onDone }: { /** Numéro du plan : le globe bouge avec le texte. */ onShot(n: number): void; onDone(): void }) {
-  const [shot, setShot] = useState(() => (matchMedia('(prefers-reduced-motion: reduce)').matches ? SHOTS.length : 0)), [leaving, setLeaving] = useState(false)
-  const go = useRef<HTMLButtonElement>(null), end = shot >= SHOTS.length
+export function Intro({ music, onMusic, onShot, onDone }: { /** Musique permise par les réglages. */ music: boolean; /** Appelé pendant un clic : aucun navigateur n'accepte de son avant. */ onMusic(): void; /** Numéro du plan : le globe bouge avec le texte. */ onShot(n: number): void; onDone(): void }) {
+  const [shot, setShot] = useState(() => (matchMedia('(prefers-reduced-motion: reduce)').matches ? SHOTS.length : -1)), [leaving, setLeaving] = useState(false)
+  const go = useRef<HTMLButtonElement>(null), end = shot >= SHOTS.length, gate = shot < 0
+  const begin = (loud: boolean) => { if (loud && music) onMusic(); setShot(0) }
   useEffect(() => {
     onShot(shot)
-    if (end) return go.current?.focus({ preventScroll: true })
+    if (end || shot < 0) return go.current?.focus({ preventScroll: true })
     const id = setTimeout(() => setShot(shot + 1), SHOTS[shot])
     return () => clearTimeout(id)
   }, [shot, end, onShot])
   const leave = () => { if (leaving) return; try { sessionStorage.setItem(SEEN, '1') } catch { /* navigation privée */ } setLeaving(true); setTimeout(onDone, 480) }
   // Échap passe l'intro où que soit le curseur
   useEffect(() => { const key = (e: KeyboardEvent) => { if (e.key === 'Escape') leave() }; addEventListener('keydown', key); return () => removeEventListener('keydown', key) })
-  return <div className={`opening shot-${shot}${leaving ? ' out' : ''}`} role="dialog" aria-modal="true" aria-label={t('Introduction')} onClick={() => !end && setShot(shot + 1)}>
-    {shot < 2 && <div className="king" key="king"><img src={KING} alt="" width="370" height="400" /></div>}
+  return <div className={`opening shot-${Math.max(0, shot)}${leaving ? ' out' : ''}`} role="dialog" aria-modal="true" aria-label={t('Introduction')} onClick={() => (gate ? begin(true) : !end && setShot(shot + 1))}>
+    {gate && <div className="gate" key="gate"><p>{music ? t('Monte le son.') : t('Prêt à partir ?')}</p><button ref={go} className="primary" onClick={(e) => { e.stopPropagation(); begin(true) }}><Icon name="play" />{t("Lancer l'intro")}</button>{music && <button className="quiet" onClick={(e) => { e.stopPropagation(); begin(false) }}>{t('Sans musique')}</button>}</div>}
+    {shot >= 0 && shot < 2 && <div className="king" key="king"><img src={KING} alt="" width="370" height="400" /></div>}
     {shot === 0 && <p key="a" className="line"><span>{t('Un homme a')}</span><span>{t('tout conquis.')}</span><small>{t('Gol D. Roger, le roi des pirates')}</small></p>}
     {shot === 1 && <p key="b" className="line"><span>{t('« Mon trésor ?')}</span><span>{t('Cherchez-le !')}</span><span>{t("J'ai tout laissé là-bas. »")}</span></p>}
     {shot === 2 && <p key="c" className="line wide"><span>{t('Alors le monde entier')}</span><span>{t('a pris la mer.')}</span></p>}

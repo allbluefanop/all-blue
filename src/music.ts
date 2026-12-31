@@ -13,6 +13,8 @@ export const appleLink = (id: number) => { const c = clips[id]; return `https://
 
 /** Silence d'un instant : iOS n'autorise la musique que si la balise a déjà joué pendant un geste. */
 const HUSH = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA='
+/** L'intro joue plus fort que le fond d'un voyage. */
+let boost = 1
 let el: HTMLAudioElement | null = null, ctx: AudioContext, gain: GainNode, queue: number[] = [], now = 0, volume = 0.1, fade = 0, next = 0, wanted = false
 const failed = new Set<number>(), retried = new Set<number>()
 const listeners = new Set<(id: number) => void>()
@@ -59,7 +61,7 @@ function start(id: number) {
   a.src = clips[id].play!
   void ctx.resume()
   tell(id)
-  a.play().then(() => ramp(volume)).catch((e: DOMException) => { if (e.name === 'NotAllowedError') { wanted = false; tell(0) } })
+  a.play().then(() => ramp(volume * boost)).catch((e: DOMException) => { if (e.name === 'NotAllowedError') { wanted = false; tell(0) } })
 }
 
 /** À appeler dans un clic, avant une musique lancée plus tard. */
@@ -71,12 +73,13 @@ export function wakeMusic() {
   void a.play().catch(() => {})
 }
 /** Joue une liste en boucle. Le titre en cours continue s'il en fait partie. */
-export function playMusic(ids: number[]) {
+export function playMusic(ids: number[], power = 1) {
+  boost = power
   const list = ids.filter((id) => clips[id]?.play && !failed.has(id))
   if (!list.length) return stopMusic()
   wanted = true
   queue = list
-  if (now && list.includes(now)) { queue = [now, ...list.filter((x) => x !== now)]; ramp(volume); return }
+  if (now && list.includes(now)) { queue = [now, ...list.filter((x) => x !== now)]; ramp(volume * boost); return }
   clearTimeout(next)
   if (now && !el!.paused) ramp(0, () => wanted && start(queue[0]))
   else start(list[0])
@@ -90,4 +93,4 @@ export function stopMusic() {
   ramp(0, () => el!.pause())
 }
 /** Réglage de 0 à 1. La courbe est douce : la musique reste un fond, même à mi-course. */
-export function setMusicVolume(v: number) { volume = v * v * 0.6; if (el && now) level(volume) }
+export function setMusicVolume(v: number) { volume = v * v * 0.6; if (el && now) level(volume * boost) }
