@@ -1,8 +1,26 @@
-# ALL BLUE : le monde de One Piece en 3D
+<h1 align="center"><a href="https://allbluefanop.github.io/all-blue/"><img src=".github/logo.png" alt="ALL BLUE" width="560"></a></h1>
 
-Projet de fan vibecodé : idée et choix par ImSamatito, code, modèles 3D et textes produits avec une IA (Claude Code).
+<p align="center"><strong>La carte du monde de One Piece en 3D</strong></p>
+
+<p align="center"><strong>Site :</strong> <a href="https://allbluefanop.github.io/all-blue/">https://allbluefanop.github.io/all-blue/</a></p>
+
+<p align="center">
+  <a href="https://allbluefanop.github.io/all-blue/iles/">Îles et lieux</a> ·
+  <a href="https://allbluefanop.github.io/all-blue/personnages/">Personnages</a> ·
+  <a href="https://allbluefanop.github.io/all-blue/batailles/">Batailles</a> ·
+  <a href="https://allbluefanop.github.io/all-blue/en/">English</a> ·
+  <a href="https://allbluefanop.github.io/all-blue/es/">Español</a>
+</p>
+
+<p align="center"><a href="https://allbluefanop.github.io/all-blue/"><img src="public/images/apercu.jpg" alt="Aperçu du globe" width="720"></a></p>
 
 Site de fan non officiel et gratuit : un globe 3D, le lore de chaque lieu et les trajets des équipages, filtrés selon la progression du visiteur.
+
+Projet vibecodé : idée et choix par ImSamatito, code, modèles 3D et textes produits avec une IA (Claude Code).
+
+One Piece © Eiichiro Oda / Shueisha, Toei Animation. Contact et retrait d'image : [page Contact](https://allbluefanop.github.io/all-blue/#livre/contact).
+
+## Lancer le projet
 
 ```
 npm install
@@ -89,8 +107,8 @@ Une image déjà décrite ailleurs se réutilise avec `pic('nom')` (`src/data/pi
 - `src/globe/routes.ts` calcule le chemin entre deux escales : il contourne les îles, remonte le canal du bon Blue à Reverse Mountain (`canals.ts`) et passe sous Red Line par l'Île des Hommes-Poissons.
 - Le voyage (`play` dans `Globe.ts`) avance d'escale en escale, au temps réel ; la frise suit. `src/ui/Narrator.tsx` écrit le récit, en résumé ou en histoire complète.
 - Nuit, nuages, pluie et orages : `src/globe/weather.ts`. La météo suit son cours toute seule ; l'heure se règle dans le panneau « Son et temps » (`src/ui/AmbiencePanel.tsx`).
-- Sons : enregistrements libres de Wikimedia Commons, coupés par défaut ; jamais de voix. Chaque boucle a 0,25 s de raccord caché au début et à la fin.
-- Musique : `src/music.ts` joue en voyage les extraits officiels d'Apple Music (30 s). Aucun fichier musical n'est stocké ici, et chaque titre renvoie vers Apple Music. Si un extrait change d'adresse, le site la redemande ; `node scripts/music.ts` remet tout à jour.
+- Sons : enregistrements libres de Wikimedia Commons, allumés par défaut (le navigateur attend un premier clic) ; jamais de voix. Chaque boucle a 0,25 s de raccord caché au début et à la fin.
+- Musique : `src/music.ts` joue en voyage et pendant l'intro les extraits officiels d'Apple Music (30 s). Aucun fichier musical n'est stocké ici, et chaque titre renvoie vers Apple Music. Si un extrait change d'adresse, le site la redemande ; `node scripts/music.ts` remet tout à jour.
 - Noms des mers : peints sur l'eau par `src/globe/seanames.ts`.
 - `Globe.ts` limite les images par seconde, baisse la netteté si la carte graphique ne suit pas et s'arrête sous le grand livre.
 
