@@ -1,0 +1,361 @@
+/**
+ * Le grand livre : personnages et batailles (`history.ts` et `dossiers.ts` pour le reste).
+ * Chaque texte porte le chapitre à partir duquel il peut s'afficher.
+ */
+export interface Character {
+  /** Même identifiant que `photo` dans `crews.ts` pour un membre d'équipage : primes et trajet suivent. */
+  id: string; name: string; face: string; role: string; ch: number
+  /** Titres gagnés plus tard : le dernier connu remplace `role`. */
+  titles?: [ch: number, text: string][]
+  past: { ch: number; text: string }[]
+  powers: { ch: number; text: string }[]
+  places?: [id: string, ch: number][]
+  /** Étapes de l'équipage faites sans lui. */
+  skip?: [number, number][]
+}
+
+const SOLO: [number, number] = [514, 597.5], TOTTO: [number, number] = [829, 902]
+
+export const CHARACTERS: Character[] = [
+  { id: 'luffy', name: 'Monkey D. Luffy', face: 'primes/luffy', role: 'Capitaine du Chapeau de Paille', ch: 1,
+    past: [
+      { ch: 1, text: "Il grandit à Fuchsia, fasciné par Shanks. Le jour où le pirate perd un bras pour le sauver, Luffy hérite de son chapeau et d'une promesse à tenir." },
+      { ch: 583, text: "Son grand-père Garp le confie aux bandits du mont Corvo pour en faire un marine. Il y gagne deux frères, Ace et Sabo, et l'idée que la mer est l'endroit où l'on est le plus libre." },
+      { ch: 507, text: "Il ne veut pas dominer. Pour lui, le Roi des Pirates est la personne la plus libre au monde. Il refuse même qu'on lui dise où se trouve le trésor." },
+      { ch: 574, text: "La mort d'Ace le brise. Il comprend qu'il est trop faible et sépare son équipage deux ans pour s'entraîner." },
+      { ch: 1053, text: "Vainqueur de Kaido, il devient l'un des quatre Empereurs. Il a avoué son rêve ultime à son équipage. Le lecteur, lui, ne l'a pas encore entendu en entier." },
+    ],
+    powers: [
+      { ch: 1, text: "Son corps est en caoutchouc : il s'étire, rebondit et ignore les balles." },
+      { ch: 388, text: "Gear Second accélère son sang. Gear Third gonfle ses os et lui donne des poings de géant." },
+      { ch: 597, text: "Il maîtrise les trois formes de Haki." },
+      { ch: 784, text: "Gear Fourth durcit et gonfle ses muscles, sous plusieurs formes : Boundman, Tankman, Snakeman." },
+      { ch: 1044, text: "Gear Fifth : l'éveil de son vrai fruit, celui du dieu Nika. Il se bat en riant et transforme le combat en dessin animé." },
+    ] },
+  { id: 'zoro', name: 'Roronoa Zoro', face: 'primes/zoro', role: 'Sabreur', ch: 3, skip: [SOLO, TOTTO], places: [['shimotsuki', 5], ['kuraigana', 524]],
+    past: [
+      { ch: 5, text: "Enfant, il perd 2 001 fois contre Kuina, la fille de son maître. Elle meurt le lendemain de leur promesse. Il porte depuis son sabre blanc et leur rêve commun." },
+      { ch: 52, text: "Il affronte Mihawk et reçoit le coup de face : une blessure dans le dos est une honte pour un sabreur. Il jure de ne plus jamais perdre." },
+      { ch: 485, text: "À Thriller Bark, il prend sur lui toute la douleur de Luffy et n'en parle à personne." },
+      { ch: 597, text: "Pour protéger son capitaine, il ravale sa fierté et demande à Mihawk, son but et son rival, de l'entraîner." },
+      { ch: 1033, text: "À Onigashima, il comprend que son sabre Enma met son Haki à l'épreuve. Il l'accepte et abat King, le bras droit de Kaido." },
+    ],
+    powers: [
+      { ch: 3, text: "Santoryu : un sabre dans chaque main, un entre les dents." },
+      { ch: 195, text: "Il coupe l'acier depuis son combat contre Mr. 1." },
+      { ch: 597, text: "Haki de l'armement et de l'observation." },
+      { ch: 1010, text: "Il possède aussi le Haki des Rois." },
+      { ch: 3, text: "Son sens de l'orientation est catastrophique." },
+    ] },
+  { id: 'nami', name: 'Nami', face: 'primes/nami', role: 'Navigatrice', ch: 8, skip: [SOLO], places: [['weatheria', 524]],
+    past: [
+      { ch: 77, text: "Bellemère, une ancienne soldate, l'adopte avec Nojiko. Arlong la tue devant ses filles." },
+      { ch: 79, text: "Pendant huit ans, Nami dessine des cartes pour l'assassin de sa mère et vole des pirates pour racheter son village. Elle sourit et n'explique rien à personne." },
+      { ch: 95, text: "Libérée, elle part dessiner la carte du monde entier, cette fois par choix." },
+      { ch: 666, text: "À Punk Hazard, elle refuse d'abandonner des enfants enlevés : elle sait ce qu'est une enfance volée." },
+    ],
+    powers: [
+      { ch: 8, text: "Elle sent le temps changer sur sa peau et lit la mer comme personne." },
+      { ch: 190, text: "Le Clima-Tact, fabriqué par Usopp, lui permet de créer de petits phénomènes météo." },
+      { ch: 1016, text: "Zeus, l'ancien nuage d'orage de Big Mom, habite désormais son arme." },
+    ] },
+  { id: 'usopp', name: 'Usopp', face: 'primes/usopp', role: 'Tireur', ch: 23, skip: [SOLO, TOTTO], places: [['boin', 524]],
+    past: [
+      { ch: 24, text: "Son père Yasopp est parti avec Shanks. Pour rassurer sa mère mourante, il criait que les pirates arrivaient. Il n'a jamais arrêté de crier." },
+      { ch: 333, text: "Il ne supporte pas l'idée d'abandonner le Merry et quitte l'équipage. Il reviendra en s'excusant, après avoir combattu masqué sous le nom de Sogeking." },
+      { ch: 742, text: "À Dressrosa, il a peur, s'enfuit, puis fait demi-tour. En mettant Sugar hors de combat, il libère un pays entier." },
+      { ch: 1127, text: "Elbaph, l'île des guerriers, est son rêve depuis Little Garden. Il y arrive enfin." },
+    ],
+    powers: [
+      { ch: 23, text: "Un tireur d'élite qui invente ses propres munitions." },
+      { ch: 524, text: "Il cultive les Pop Greens, des graines de combat." },
+      { ch: 758, text: "Il éveille le Haki de l'observation et touche une cible à travers toute une ville." },
+    ] },
+  { id: 'sanji', name: 'Sanji', face: 'primes/sanji', role: 'Cuisinier', ch: 43, skip: [SOLO], places: [['germa', 832], ['momoiro', 524]],
+    past: [
+      { ch: 57, text: "Naufragé avec le pirate Zeff, il manque de mourir de faim pendant quatre-vingt-cinq jours. Il nourrit depuis quiconque a faim, ami ou ennemi." },
+      { ch: 840, text: "Il est le troisième fils de Vinsmoke Judge, roi de Germa. Seul enfant resté humain, il fut enfermé, masqué de fer et déclaré mort." },
+      { ch: 856, text: "Contraint à un mariage pour protéger Zeff, il repousse Luffy à coups de pied. Luffy l'attend sans manger. Sanji revient avec un panier-repas." },
+      { ch: 1031, text: "À Onigashima, il détruit la combinaison de Germa plutôt que de perdre ses émotions." },
+    ],
+    powers: [
+      { ch: 45, text: "Il ne combat qu'avec les jambes : ses mains servent à cuisiner." },
+      { ch: 414, text: "Diable Jambe : sa jambe tournoie jusqu'à s'enflammer." },
+      { ch: 597, text: "Il court dans les airs, et son Haki de l'observation est l'un des plus fins de l'équipage." },
+      { ch: 1034, text: "Ifrit Jambe : son corps modifié s'éveille, sans lui voler son cœur." },
+    ] },
+  { id: 'chopper', name: 'Tony Tony Chopper', face: 'primes/chopper', role: 'Médecin', ch: 134, skip: [SOLO], places: [['torino', 524]],
+    past: [
+      { ch: 141, text: "Un nez bleu et un fruit de l'Humain l'ont fait rejeter par les rennes, puis par les hommes. Hiluluk, faux médecin, l'a soigné et aimé." },
+      { ch: 145, text: "Il a voulu sauver Hiluluk avec un champignon mortel, qu'il croyait être un remède. Le vieil homme l'a bu en souriant. Chopper a décidé ce jour-là de devenir un vrai médecin." },
+      { ch: 1005, text: "À Onigashima, il trouve en pleine bataille l'antidote à un virus et soigne amis et ennemis." },
+    ],
+    powers: [
+      { ch: 140, text: "Il a mangé le fruit de l'Humain : il parle, marche et passe d'une forme à l'autre." },
+      { ch: 149, text: "La Rumble Ball, sa pilule, lui ouvre des formes supplémentaires." },
+      { ch: 407, text: "Le Monster Point fait de lui un géant. Il a appris à le contrôler." },
+    ] },
+  { id: 'robin', name: 'Nico Robin', face: 'primes/robin', role: 'Archéologue', ch: 218, skip: [SOLO, TOTTO], places: [['alabasta', 170], ['ohara', 391], ['tequila', 524], ['baltigo', 593]],
+    past: [
+      { ch: 218, text: "Bras droit de Crocodile sous le nom de Miss All Sunday, elle voulait mourir à Alabasta. Luffy l'a sauvée sans lui demander son avis. Elle s'est donc invitée à bord." },
+      { ch: 397, text: "Seule survivante d'Ohara, recherchée à huit ans, elle a passé vingt ans à fuir et à être trahie." },
+      { ch: 398, text: "Elle s'était livrée pour sauver l'équipage. À Enies Lobby, elle ose dire qu'elle veut vivre." },
+      { ch: 1134, text: "Sur Elbaph, elle retrouve Saul, le géant qui l'avait sauvée, et les livres de son île." },
+    ],
+    powers: [
+      { ch: 170, text: "Elle fait pousser des bras, des jambes ou des yeux où elle le souhaite." },
+      { ch: 202, text: "Elle lit les Ponéglyphes." },
+      { ch: 1021, text: "Demonio Fleur : une forme géante et ailée." },
+    ] },
+  { id: 'franky', name: 'Franky', face: 'primes/franky', role: 'Charpentier', ch: 353, skip: [SOLO, TOTTO], places: [['baltimore', 524]],
+    past: [
+      { ch: 353, text: "Élève de Tom, qui avait construit le navire de Roger. Quand le Gouvernement emmène son maître, il se place devant le train pour l'arrêter. Le choc le détruit presque." },
+      { ch: 357, text: "Il se reconstruit lui-même avec des morceaux de ferraille et devient un cyborg." },
+      { ch: 399, text: "Gardien des plans de Pluton, il les brûle plutôt que de les laisser au Gouvernement." },
+      { ch: 436, text: "Son rêve : construire un navire capable d'aller au bout du monde, et le voir y arriver." },
+    ],
+    powers: [
+      { ch: 436, text: "Un corps d'acier plein d'armes, qui fonctionne au cola." },
+      { ch: 636, text: "Le Général Franky, un robot né de deux véhicules du Sunny." },
+    ] },
+  { id: 'brook', name: 'Brook', face: 'primes/brook', role: 'Musicien', ch: 442, skip: [SOLO], places: [['namakura', 524]],
+    past: [
+      { ch: 442, text: "Mort il y a cinquante ans, il est revenu à la vie grâce au fruit de la Résurrection. Il a mis un an à retrouver son corps dans la brume. Il n'en restait que les os." },
+      { ch: 488, text: "Son équipage est mort en jouant le Bon Rhum de Binks. Il a gardé l'enregistrement pour Laboon, la baleine qui les attend." },
+      { ch: 598, text: "Pendant les deux ans, il devient une star mondiale, Soul King, et arrête sa tournée le jour où Luffy revient." },
+      { ch: 1180, text: "Avant d'être pirate, il servait le royaume d'Esperia et enseignait l'escrime à la princesse Shuri. Il l'a reconnue sous le nom de Gunko, chevalier de Marie-Joie." },
+    ],
+    powers: [
+      { ch: 442, text: "Il est si léger qu'il court sur l'eau, et dégaine plus vite que l'œil." },
+      { ch: 598, text: "Sa musique trouble les sens, et son âme peut quitter son squelette." },
+      { ch: 598, text: "Son sabre porte le froid du royaume des morts." },
+    ] },
+  { id: 'jinbe', name: 'Jinbe', face: 'primes/jinbe', role: "Grand Corsaire", titles: [[977, 'Timonier']], ch: 528, places: [['impeldown', 528], ['marineford', 552], ['gyojin', 608], ['wholecake', 830], ['cacao', 880]],
+    past: [
+      { ch: 528, text: "Grand Corsaire, il est enfermé à Impel Down pour avoir refusé de combattre Barbe Blanche. Il y partage la cellule d'Ace." },
+      { ch: 590, text: "C'est lui qui relève Luffy après la guerre, en lui demandant ce qu'il lui reste." },
+      { ch: 623, text: "Il a succédé à Fisher Tiger à la tête des Pirates du Soleil. Il porte la responsabilité d'avoir laissé partir Arlong vers East Blue." },
+      { ch: 977, text: "Après des adieux à ses hommes à Totto Land, il arrive à Wano au milieu d'une bataille navale et prend sa place à la barre." },
+    ],
+    powers: [
+      { ch: 528, text: "Maître du karaté des Hommes-Poissons, il frappe l'eau contenue dans l'air et dans les corps." },
+      { ch: 830, text: "Un timonier capable de surfer dans une vague géante." },
+    ] },
+  { id: 'shanks', name: 'Shanks', face: 'persos/shanks', role: "Capitaine des pirates du Roux", titles: [[434, 'Empereur, capitaine du Roux']], ch: 1, places: [['dawn', 1], ['loguetown', 96], ['marineford', 580], ['wano', 1055], ['elbaph', 1079], ['godvalley', 1166]],
+    past: [
+      { ch: 1, text: "Il sacrifie son bras pour sauver Luffy et lui confie son chapeau." },
+      { ch: 19, text: "Il a été mousse sur le navire de Roger, avec Baggy." },
+      { ch: 580, text: "Il met fin à la guerre au Sommet par sa seule présence." },
+      { ch: 1079, text: "Il écrase Kid en un coup pour protéger sa flotte." },
+      { ch: 1166, text: "Né à God Valley, fils de Garling Figarland, il a été sauvé bébé dans un coffre emporté par l'équipage de Roger. Son jumeau Shamrock est devenu Chevalier divin." },
+    ],
+    powers: [
+      { ch: 434, text: "Aucun fruit connu. Son Haki des Rois fissure la coque des navires." },
+      { ch: 1079, text: "Il voit l'avenir proche et abat ses ennemis d'une seule attaque." },
+    ] },
+  { id: 'ace', name: 'Portgas D. Ace', face: 'persos/ace-portgas', role: 'Commandant chez Barbe Blanche', ch: 154, places: [['drum', 154], ['alabasta', 157], ['banaro', 440], ['impeldown', 525], ['marineford', 550], ['dawn', 583], ['baterilla', 551]],
+    past: [
+      { ch: 159, text: "Grand frère de Luffy, il traverse Grand Line à la recherche de Barbe Noire, un traître qui a tué un compagnon." },
+      { ch: 551, text: "Il est le fils de Gol D. Roger. Sa mère Rouge l'a porté vingt mois pour le cacher au monde." },
+      { ch: 583, text: "Il a grandi en demandant autour de lui si le fils de Roger avait le droit de vivre." },
+      { ch: 574, text: "Libéré à Marineford, il meurt en protégeant Luffy. Il remercie ceux qui l'ont aimé : il a sa réponse." },
+    ],
+    powers: [{ ch: 158, text: "Le fruit du feu : il est la flamme elle-même." }] },
+  { id: 'sabo', name: 'Sabo', face: 'persos/sabo', role: "Frère de Luffy et d'Ace", titles: [[744, "Chef d'état-major de l'armée révolutionnaire"]], ch: 583, places: [['dawn', 583], ['dressrosa', 731], ['marygeoise', 1083], ['lulusia', 1060], ['momoiro', 1083]],
+    past: [
+      { ch: 585, text: "Fils de nobles de Goa, il préfère la décharge à sa famille. Il est le troisième frère de Luffy et d'Ace." },
+      { ch: 731, text: "On le croyait mort. Dragon l'avait recueilli, sans mémoire." },
+      { ch: 1085, text: "Il assiste à la mort du roi Cobra et découvre l'existence d'Imu. On l'accuse du meurtre." },
+    ],
+    powers: [{ ch: 731, text: "Le poing du dragon : ses doigts broient l'acier." }, { ch: 744, text: "Il a mangé le fruit du feu de son frère Ace." }] },
+  { id: 'law', name: 'Trafalgar Law', face: 'primes/law', role: 'Capitaine du Heart', ch: 498,
+    past: [
+      { ch: 762, text: "Né à Flevance, il perd sa famille, sa ville et presque toute envie de vivre." },
+      { ch: 767, text: "Corazon meurt pour lui offrir le fruit qui le guérira. Law passe treize ans à préparer sa vengeance contre Doflamingo." },
+      { ch: 1064, text: "Après Wano, Barbe Noire l'attend. Il perd le combat et son navire." },
+    ],
+    powers: [
+      { ch: 504, text: "Dans sa « Room », il déplace, découpe et recolle tout ce qu'il veut." },
+      { ch: 1030, text: "Son pouvoir éveillé transperce Big Mom de l'intérieur." },
+    ] },
+  { id: 'kid', name: 'Eustass Kid', face: 'primes/kid', role: "Capitaine de l'équipage de Kid", ch: 498,
+    past: [
+      { ch: 498, text: "Sa prime est la plus haute des Supernovas à leur arrivée à Sabaody. Il ne pardonne pas qu'on rie de son rêve." },
+      { ch: 824, text: "Le seul de son alliance à refuser de servir Kaido." },
+      { ch: 1079, text: "Il défie Shanks devant Elbaph. Son navire est détruit en un instant." },
+    ],
+    powers: [{ ch: 504, text: "Il attire et repousse le métal." }, { ch: 1030, text: "Éveillé, il change les autres en aimants." }] },
+  { id: 'teach', name: 'Marshall D. Teach', face: 'primes/teach', role: "Pirate", titles: [[234, "Barbe Noire, pirate"], [903, 'Barbe Noire, Empereur']], ch: 223,
+    past: [
+      { ch: 440, text: "Il a servi Barbe Blanche pendant des dizaines d'années sans se faire remarquer, pour une seule raison : son équipage avait le plus de chances de trouver le fruit des ténèbres." },
+      { ch: 576, text: "Il achève Barbe Blanche et vole son pouvoir." },
+      { ch: 1160, text: "Il est le fils de Rocks D. Xebec. Sa mère Eris l'a emporté hors de God Valley." },
+    ],
+    powers: [{ ch: 441, text: "Les ténèbres : il aspire tout et annule les pouvoirs qu'il touche." }, { ch: 577, text: "Les séismes de Barbe Blanche, qui brisent l'air et la mer." }] },
+  { id: 'mihawk', name: 'Dracule Mihawk', face: 'persos/dracule-mihawk', role: 'Plus grand sabreur du monde', ch: 50, places: [['baratie', 50], ['marineford', 552], ['kuraigana', 597], ['karaibari', 1058]],
+    past: [
+      { ch: 50, text: "Il détruit la flotte de Krieg parce qu'elle l'a dérangé pendant sa sieste." },
+      { ch: 597, text: "Il accepte d'entraîner Zoro, qui rêve de prendre sa place." },
+      { ch: 1058, text: "Privé de son titre de Grand Corsaire, il fonde la Cross Guild avec Crocodile. Il voulait surtout la paix." },
+    ],
+    powers: [{ ch: 50, text: "Son sabre noir Yoru tranche les navires et les montagnes de glace." }] },
+  { id: 'crocodile', name: 'Crocodile', face: 'persos/crocodile', role: "Grand Corsaire", titles: [[234, 'Ancien Grand Corsaire']], ch: 126, places: [['alabasta', 155], ['impeldown', 540], ['marineford', 556], ['karaibari', 1058]],
+    past: [
+      { ch: 155, text: "Héros officiel d'Alabasta, il organise en secret la guerre civile pour s'emparer du pays et de l'arme Pluton." },
+      { ch: 540, text: "Enfermé à Impel Down, il s'évade avec Luffy et protège même Ace à Marineford, pour ne pas offrir la victoire à la Marine." },
+      { ch: 1058, text: "Avec Mihawk, il met des primes sur la tête des marines." },
+    ],
+    powers: [{ ch: 170, text: "Il est fait de sable et vide de son eau tout ce qu'il touche. L'eau est donc sa faiblesse." }] },
+  { id: 'doflamingo', name: 'Donquixote Doflamingo', face: 'persos/doflamingo-donquixote', role: "Grand Corsaire", titles: [[700, "Roi de Dressrosa"], [791, 'Ancien roi de Dressrosa']], ch: 233, places: [['marineford', 550], ['spidermiles', 761], ['dressrosa', 700], ['minion', 766], ['impeldown', 801]],
+    past: [
+      { ch: 763, text: "Né Dragon céleste, déchu par le choix de son père, persécuté par la foule, il décide de détruire ce monde qui l'a rejeté." },
+      { ch: 767, text: "Il tue son propre frère Rosinante, agent de la Marine." },
+      { ch: 727, text: "Il vole le trône de Dressrosa et fournit des armes au monde entier sous le nom de Joker." },
+      { ch: 791, text: "Luffy l'enfonce dans le sol de son royaume. Il finit au dernier niveau d'Impel Down." },
+    ],
+    powers: [{ ch: 700, text: "Des fils invisibles, assez fins pour trancher et assez forts pour manipuler les gens." }] },
+  { id: 'hancock', name: 'Boa Hancock', face: 'persos/hancock-boa', role: 'Impératrice des Kuja', ch: 516, places: [['amazonlily', 516], ['impeldown', 525], ['marineford', 550]],
+    past: [
+      { ch: 521, text: "Enlevée enfant avec ses sœurs, elle fut esclave des Dragons célestes, jusqu'à la nuit où Fisher Tiger brûla Marie-Joie." },
+      { ch: 522, text: "Luffy est le premier homme qu'elle respecte. Elle en tombe amoureuse, à sens unique." },
+      { ch: 1059, text: "Les Grands Corsaires abolis, la Marine et Barbe Noire attaquent son île. Rayleigh la sauve." },
+    ],
+    powers: [{ ch: 517, text: "Elle change en pierre ceux que sa beauté trouble." }, { ch: 519, text: "Haki des Rois." }] },
+  { id: 'whitebeard', name: 'Edward Newgate', face: 'persos/newgate-edward', role: 'Barbe Blanche, Empereur', ch: 234, places: [['sphinx', 909], ['marineford', 552], ['wano', 963], ['hachinosu', 957], ['godvalley', 957]],
+    past: [
+      { ch: 552, text: "Il appelle ses hommes ses fils et part en guerre contre le monde entier pour en sauver un." },
+      { ch: 957, text: "Jeune, il navigua sous les ordres de Rocks. Ce qu'il voulait n'était pas un trésor, mais une famille." },
+      { ch: 576, text: "Il meurt debout, couvert de blessures, aucune dans le dos." },
+    ],
+    powers: [{ ch: 552, text: "Le fruit des séismes, qui a la réputation de pouvoir détruire le monde." }] },
+  { id: 'bigmom', name: 'Charlotte Linlin', face: 'persos/linlin-charlotte', role: 'Big Mom, Impératrice', ch: 651, places: [['wholecake', 651], ['cacao', 880], ['onigashima', 985], ['elbaph', 866], ['hachinosu', 957], ['godvalley', 957]],
+    past: [
+      { ch: 866, text: "Trop grande et trop forte à cinq ans, elle est abandonnée par ses parents sur Elbaph." },
+      { ch: 866, text: "Elle rêve d'un pays où toutes les races mangeraient à la même table, à la même hauteur. Elle l'a construit par la peur." },
+      { ch: 1040, text: "Law et Kid la font tomber dans les profondeurs de Wano." },
+    ],
+    powers: [{ ch: 829, text: "Elle arrache l'âme des gens et la donne aux objets, qui prennent vie." }] },
+  { id: 'kaido', name: 'Kaido', face: 'persos/kaidou', role: 'Empereur, capitaine des Cent Bêtes', ch: 795, places: [['balloon', 795], ['kidbase', 795], ['wano', 921], ['onigashima', 978], ['godvalley', 957], ['hachinosu', 957]],
+    past: [
+      { ch: 795, text: "Il cherche une mort digne de lui et ne la trouve pas." },
+      { ch: 1049, text: "Vendu enfant à la Marine par son propre pays, il s'est échappé encore et encore. Il ne croyait qu'à la force. Il attendait Joy Boy, l'homme qui le vaincrait." },
+      { ch: 1096, text: "Il doit son pouvoir à Big Mom, qui lui a donné le fruit à God Valley." },
+    ],
+    powers: [{ ch: 921, text: "Il devient un dragon azur gigantesque, dont le souffle rase les montagnes." }, { ch: 1010, text: "Il couvre ses coups de Haki des Rois." }] },
+  { id: 'garp', name: 'Monkey D. Garp', face: 'persos/garp', role: 'Vice-amiral, héros de la Marine', ch: 92, places: [['water7', 432], ['marineford', 550], ['dawn', 583], ['godvalley', 957], ['hachinosu', 1080]],
+    past: [
+      { ch: 432, text: "Le grand-père de Luffy voulait en faire un marine. Son éducation consistait surtout à lui taper dessus." },
+      { ch: 571, text: "À Marineford, il laisse Luffy passer. Il n'a pas pu frapper." },
+      { ch: 1087, text: "Il mène l'assaut sur l'île de Barbe Noire pour sauver Koby, et reste en arrière. Il est prisonnier." },
+    ],
+    powers: [{ ch: 432, text: "Aucun fruit : ses poings suffisent, et il lance les boulets à la main." }, { ch: 1081, text: "Son poing Galaxy Impact rase un port entier." }] },
+  { id: 'koby', name: 'Koby', face: 'persos/koby', role: "Mousse", titles: [[7, "Soldat de la Marine"], [1080, 'Marine, membre de SWORD']], ch: 2, places: [['shells', 3], ['water7', 432], ['marineford', 552], ['amazonlily', 1059], ['hachinosu', 1080]],
+    past: [
+      { ch: 2, text: "Mousse forcé de la pirate Alvida, il ose dire à voix haute qu'il veut devenir marine. Luffy l'a cru." },
+      { ch: 579, text: "À Marineford, il se met devant Akainu et hurle que chaque vie compte. Shanks dit que ces quelques secondes ont changé l'histoire." },
+      { ch: 1088, text: "Enlevé par Barbe Noire, il s'échappe en brisant d'un coup de poing la main géante d'un Titan de roche." },
+    ],
+    powers: [{ ch: 579, text: "Le Haki de l'observation, éveillé dans l'horreur de la guerre." }] },
+  { id: 'akainu', name: 'Sakazuki', face: 'persos/sakazuki', role: "Officier de la Marine", titles: [[550, "Akainu, amiral"], [650, 'Akainu, amiral en chef']], ch: 397, places: [['ohara', 397], ['marineford', 550], ['punk', 658], ['newmarineford', 594], ['marygeoise', 1089]],
+    past: [
+      { ch: 397, text: "À Ohara, il fait couler le navire des civils, au cas où un savant s'y cacherait." },
+      { ch: 574, text: "Il tue Ace." },
+      { ch: 650, text: "Il bat Aokiji après dix jours de combat et prend la tête de la Marine." },
+    ],
+    powers: [{ ch: 565, text: "Il est fait de magma, qui brûle même le feu." }] },
+  { id: 'kuzan', name: 'Kuzan', face: 'persos/kuzan', role: "Aokiji, amiral", titles: [[650, 'Aokiji, ancien amiral']], ch: 319, places: [['longring', 319], ['ohara', 397], ['marineford', 550], ['punk', 658], ['hachinosu', 1080]],
+    past: [
+      { ch: 397, text: "Il a laissé fuir Robin d'Ohara, en mémoire de son ami Saul." },
+      { ch: 650, text: "Il refuse de servir sous Akainu et quitte la Marine." },
+      { ch: 1080, text: "Il a rejoint Barbe Noire. Contre Garp, son ancien maître, il frappe sans se retenir, et cela lui coûte." },
+    ],
+    powers: [{ ch: 319, text: "Il gèle la mer d'un horizon à l'autre." }] },
+  { id: 'rayleigh', name: 'Silvers Rayleigh', face: 'persos/rayleigh-silvers', role: "Artisan de Sabaody", titles: [[506, 'Ancien second de Roger']], ch: 500, places: [['sabaody', 500], ['amazonlily', 591], ['rusukaina', 597], ['laughtale', 967], ['godvalley', 1160]],
+    past: [
+      { ch: 507, text: "Le « roi des ombres » a fait le tour du monde avec Roger. Il finit sa vie en revêtant des navires et en perdant aux jeux." },
+      { ch: 597, text: "Il rejoint Luffy à la nage et l'entraîne pendant deux ans." },
+      { ch: 1059, text: "Il se dresse contre Barbe Noire pour sauver Hancock, en avouant qu'il n'a plus la force d'autrefois." },
+    ],
+    powers: [{ ch: 508, text: "Il arrête l'amiral Kizaru à l'épée." }, { ch: 597, text: "Maître des trois Haki." }] },
+  { id: 'roger', name: 'Gol D. Roger', face: 'persos/roger-gold', role: 'Roi des Pirates', ch: 1, places: [['loguetown', 1], ['skypiea', 301], ['gyojin', 967], ['wano', 966], ['zou', 966], ['lodestar', 967], ['laughtale', 967], ['godvalley', 957]],
+    past: [
+      { ch: 1, text: "Le seul homme à avoir tout conquis. Sa dernière phrase a jeté le monde à la mer." },
+      { ch: 506, text: "Atteint d'une maladie incurable, il a fait son dernier voyage avec un médecin à bord, puis s'est livré lui-même." },
+      { ch: 967, text: "À Laugh Tale, il a ri. « Je suis arrivé trop tôt. »" },
+    ],
+    powers: [{ ch: 966, text: "Aucun fruit : un sabre et un Haki à égalité avec celui de Barbe Blanche." }, { ch: 967, text: "Il entendait la voix de toute chose, même celle des Ponéglyphes qu'il ne savait pas lire." }] },
+  { id: 'oden', name: 'Kozuki Oden', face: 'persos/oden-kouzuki', role: 'Seigneur de Kuri', ch: 920, places: [['wano', 920], ['zou', 966], ['skypiea', 966], ['gyojin', 967], ['laughtale', 967]],
+    past: [
+      { ch: 960, text: "Il était trop grand pour Wano. Banni de la capitale, il réunit autour de lui une bande de brigands qui deviendront ses vassaux." },
+      { ch: 964, text: "Il s'accroche trois jours à la chaîne d'un navire pour rejoindre Barbe Blanche, puis suit Roger jusqu'au bout du monde." },
+      { ch: 969, text: "Pendant cinq ans, il danse presque nu dans les rues. Son peuple le croit fou. Il achetait ainsi la vie d'otages." },
+      { ch: 972, text: "Il meurt en demandant une chose : qu'on ouvre Wano, pour le jour où viendra Joy Boy." },
+    ],
+    powers: [{ ch: 970, text: "Avec ses deux sabres, il est le seul à avoir laissé une cicatrice à Kaido." }] },
+  { id: 'yamato', name: 'Yamato', face: 'persos/yamato', role: 'Fils de Kaido', ch: 983, places: [['onigashima', 983], ['wano', 1051]],
+    past: [
+      { ch: 985, text: "Enfant, Yamato a vu mourir Oden et trouvé son journal. Il a pris son nom et son rêve, vit depuis en homme comme lui, et Kaido l'a enchaîné sur l'île." },
+      { ch: 1024, text: "Il a connu Ace, venu à Onigashima, et lui doit l'envie de prendre la mer." },
+      { ch: 1057, text: "Il voulait partir avec Luffy. Il reste d'abord pour explorer et protéger Wano, comme Oden avant lui." },
+    ],
+    powers: [{ ch: 1020, text: "Un Zoan mythique, le dieu-loup gardien : glace et crocs." }] },
+  { id: 'kuma', name: 'Bartholomew Kuma', face: 'persos/kuma-bartholomew', role: "Grand Corsaire", titles: [[908, 'Ancien roi de Sorbet']], ch: 233, places: [['thriller', 473], ['sabaody', 512], ['marineford', 552], ['marygeoise', 908], ['godvalley', 1095], ['sorbet', 1096], ['egghead', 1102], ['momoiro', 1066]],
+    past: [
+      { ch: 513, text: "Il fait disparaître l'équipage de Luffy, sans un mot d'explication." },
+      { ch: 603, text: "C'était un sauvetage : il a envoyé chacun à l'endroit où il deviendrait plus fort, puis a gardé le Sunny." },
+      { ch: 1096, text: "L'un des derniers Buccaneers, né esclave, il a passé sa vie à prendre la douleur des autres." },
+      { ch: 1100, text: "Pour guérir Bonney, il a tout donné : son titre, son corps, ses souvenirs." },
+      { ch: 1103, text: "Vidé de sa conscience, il traverse quand même le monde pour s'interposer devant elle." },
+    ],
+    powers: [{ ch: 473, text: "Ses coussinets repoussent tout : les gens, l'air, et même la douleur." }] },
+  { id: 'bonney', name: 'Jewelry Bonney', face: 'primes/bonney', role: 'Capitaine des pirates de Bonney', ch: 498,
+    past: [
+      { ch: 498, text: "La seule femme des onze Supernovas. Elle mange pour dix." },
+      { ch: 1098, text: "Kuma l'a élevée. Sa mère Ginny est morte de la maladie dont elle a hérité." },
+      { ch: 1102, text: "Elle a cherché son père partout, sans savoir qu'il avait accepté de ne plus jamais la revoir pour qu'elle vive." },
+    ],
+    powers: [{ ch: 498, text: "Elle change l'âge des gens, à commencer par le sien." }, { ch: 1072, text: "Elle peut prendre la forme d'un avenir possible, réel ou rêvé." }] },
+  { id: 'vegapunk', name: 'Docteur Vegapunk', face: 'persos/vegapunk', role: 'Plus grand savant du monde', ch: 433, places: [['baltimore', 592], ['punk', 658], ['egghead', 1061]],
+    past: [
+      { ch: 592, text: "Il voulait chauffer son île glacée. Le Gouvernement a surtout financé ses armes." },
+      { ch: 1066, text: "Bouleversé par Ohara, il a étudié en secret le siècle oublié." },
+      { ch: 1113, text: "Tué par le Gouvernement, il avait préparé un message pour le monde entier." },
+    ],
+    powers: [{ ch: 1067, text: "Son cerveau grandit avec ce qu'il apprend. Il l'a installé dans une immense mémoire artificielle, reliée à six autres corps." }] },
+  { id: 'vivi', name: 'Nefertari Vivi', face: 'persos/vivi-nefertari', role: "Princesse d'Alabasta", ch: 111, places: [['whisky', 111], ['littlegarden', 115], ['drum', 132], ['alabasta', 157], ['marygeoise', 1083]],
+    past: [
+      { ch: 111, text: "Elle s'est infiltrée deux ans dans l'organisation qui voulait détruire son pays." },
+      { ch: 216, text: "Elle choisit de rester près de son peuple. L'équipage la considère toujours comme l'une des leurs." },
+      { ch: 1085, text: "Son père est tué à la Rêverie. Elle s'enfuit avec Wapol et le journaliste Morgans." },
+    ],
+    powers: [{ ch: 111, text: "Aucun pouvoir. Une voix, et le refus d'abandonner qui que ce soit." }] },
+  { id: 'baggy', name: 'Baggy', face: 'persos/buggy', role: "Le Clown, capitaine pirate", titles: [[1053, 'Le Clown, Empereur malgré lui']], ch: 9, places: [['orange', 9], ['loguetown', 99], ['impeldown', 526], ['marineford', 556], ['karaibari', 1058]],
+    past: [
+      { ch: 19, text: "Mousse de Roger avec Shanks, il ne lui a jamais pardonné son fruit du démon avalé par surprise." },
+      { ch: 549, text: "Les évadés d'Impel Down, éblouis par son passé, font de lui leur chef." },
+      { ch: 1053, text: "Un malentendu le nomme Empereur." },
+      { ch: 1082, text: "Il crie enfin ce qu'il taisait depuis la mort de Roger : lui aussi veut le One Piece." },
+    ],
+    powers: [{ ch: 9, text: "Son corps se découpe et vole en morceaux. Les lames ne lui font rien." }] },
+  { id: 'loki', name: 'Loki', face: 'persos/loki', role: "Prince d'Elbaph", ch: 1130, places: [['elbaph', 1130]],
+    past: [
+      { ch: 1130, text: "Enchaîné au pied de l'arbre géant, il passe pour l'assassin de son père." },
+      { ch: 1154, text: "Rejeté à la naissance par sa mère à cause de son visage, il fut tenu pour maudit par tout le pays." },
+      { ch: 1170, text: "Il a tué son père à sa demande, pour l'arracher à Imu, et n'a rien dit pour se défendre." },
+    ],
+    powers: [{ ch: 1179, text: "Il se change en Nidhoggr, un dragon noir immense, et manie Ragnir, un marteau vivant." }] },
+  { id: 'imu', name: 'Imu', face: 'persos/imu', role: 'Souverain caché du monde', ch: 906, places: [['marygeoise', 906], ['elbaph', 1179]],
+    past: [
+      { ch: 908, text: "Une silhouette s'assoit sur le trône que personne n'a le droit d'occuper." },
+      { ch: 1085, text: "Son nom figure parmi ceux des vingt fondateurs, il y a huit cents ans." },
+      { ch: 1179, text: "Nerona Imu quitte la Terre sainte pour affronter en personne ceux qui portent la volonté de Joy Boy." },
+    ],
+    powers: [{ ch: 1150, text: "Imu prend le contrôle à distance de ceux qui ont accepté son pacte." }] },
+  { id: 'joyboy', name: 'Joy Boy', face: 'persos/joy-boy', role: "Un nom du siècle oublié", titles: [[1114, 'Le premier pirate']], ch: 628, places: [['gyojin', 628], ['laughtale', 967], ['egghead', 1122]],
+    past: [
+      { ch: 628, text: "Il a laissé une lettre d'excuses à l'Île des Hommes-Poissons, pour une promesse qu'il n'a pas pu tenir." },
+      { ch: 967, text: "C'est lui qui a laissé le trésor de Laugh Tale." },
+      { ch: 1114, text: "Il vivait pendant le siècle oublié et combattait la future alliance du Gouvernement mondial." },
+    ],
+    powers: [{ ch: 1114, text: "Son corps s'étirait comme celui de Luffy." }, { ch: 1122, text: "Il avait enfermé son Haki dans un robot de fer, qui s'en est servi huit siècles plus tard." }] },
+]
