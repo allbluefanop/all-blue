@@ -65,6 +65,9 @@ interface Trip { crew: string; i: number; sailing: boolean; t: number }
 const CANNONS: Record<string, number> = { ohara: 397, enies: 430, marineford: 552 }
 
 /** Le globe complet. React ne lui parle que par `set()` et reçoit des évènements en retour. */
+/** Navire d'emprunt de Luffy, jusqu'à son retour à Sabaody où le Sunny l'attend. */
+const borrowed = (w: Where) => w.step.by?.ship ?? (w.step.place === 'sabaody' ? w.leg?.from.by?.ship : undefined)
+
 export class Globe {
   readonly camera: GlobeCamera
   private redLine = createRedLine()
@@ -73,6 +76,8 @@ export class Globe {
   /** Le décor commun est affiché ; les îles ne sont préparées qu'ensuite. */
   /** Les Mugiwara dispersés : un portrait sur chaque île, et la trace du vol de trois jours depuis Sabaody. */
   private strays: { s: (typeof SCATTER)[number]; el: HTMLButtonElement; pos: THREE.Vector3; flight?: Line2 }[] = []
+  /** Le Sunny resté à quai à Sabaody tant que Luffy voyage sans lui. */
+  private sunny = createFleet('mugiwara')
   private settled = false
   private decorMason = new Worker(new URL('./decormason.ts', import.meta.url), { type: 'module' })
   private renderer: THREE.WebGLRenderer
@@ -145,6 +150,8 @@ export class Globe {
       }
       this.strays.push({ s, el, pos, flight })
     }
+    this.sunny.group.visible = false
+    this.scene.add(this.sunny.group)
     this.sun.castShadow = true
     this.sun.shadow.mapSize.set(2048, 2048)
     this.sun.shadow.bias = -0.0006
@@ -461,6 +468,19 @@ export class Globe {
   private fleetsUpdate(s: GlobeState, time: number, dt: number) {
     const wide = clamp(0.12 + this.camera.alt / 8.5, 0.3, 2.6)
     const docked = new Map<string, number>(), ease = 1 - Math.exp(-dt * 7)
+    const luffy = this.fleets.find((x) => x.crew.id === 'mugiwara')!, sailing = this.trip?.crew === 'mugiwara' ? this.trip : null
+    const his = !s.crews.has('mugiwara') ? null : sailing ? this.tripWhere(luffy, sailing) : whereIs(luffy.steps, luffy.legs, this.view)
+    this.sunny.group.visible = !!his && !!borrowed(his)
+    if (this.sunny.group.visible) {
+      const p = PLACE.get('sabaody')!, g = this.sunny.group, size = wide, lat = p.lat - Math.max(berthReach(p), berthReach(p, size))
+      docked.set('sabaody', 1) // les autres équipages se rangent à côté
+      this.sunny.at(513)
+      const up = toVec(p.lon, lat, 0.012 + Math.sin(time * 1.6) * 0.004, g.position).clone().normalize(), east = new THREE.Vector3(0, 1, 0).cross(up).normalize()
+      const z = east.clone().multiplyScalar(0.9).addScaledVector(up.clone().cross(east), -0.45).normalize().negate(), x = up.clone().cross(z).normalize()
+      g.quaternion.setFromRotationMatrix(this.m.makeBasis(x, z.clone().cross(x), z))
+      g.rotateZ(Math.sin(time * 1.1) * 0.05)
+      g.scale.setScalar(size * 0.95)
+    }
     // Le navire suivi se gare en premier : il garde la meilleure place
     for (const f of this.trip ? [...this.fleets].sort((a, b) => +(b.crew.id === this.trip!.crew) - +(a.crew.id === this.trip!.crew)) : this.fleets) {
       const trip = this.trip?.crew === f.crew.id ? this.trip : null
@@ -492,7 +512,7 @@ export class Globe {
       f.berth[0] = lerp(f.berth[0], goal[0], fresh ? 1 : ease)
       f.berth[1] = lerp(f.berth[1], goal[1], fresh ? 1 : ease)
       const back = f.near + f.berth[1], lat = w.point.lat + f.near - Math.cos(f.berth[0]) * back, lon = w.point.lon + (Math.sin(f.berth[0]) * back) / Math.cos(lat * DEG)
-      f.ship.at(trip ? Math.max(this.view, w.step.ch) : this.view, w.step.by?.ship)
+      f.ship.at(trip ? Math.max(this.view, w.step.ch) : this.view, f === luffy ? borrowed(w) : w.step.by?.ship)
       const deep = Math.min(0, w.point.alt - 0.012) * (1 - this.sea) // mer fermée : le navire attend en surface
       const g = f.ship.group, up = toVec(lon, lat, w.point.alt - deep + Math.sin(time * 1.6 + lon) * 0.004, g.position).clone().normalize()
       const dir = new THREE.Vector3()
