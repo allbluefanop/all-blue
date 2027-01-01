@@ -93,6 +93,7 @@ export function App() {
     } catch (e) {
       console.error(e)
       setFailed(true)
+      setOpening(false) // sans globe, l'intro n'a plus de décor
     }
   }, [select])
 

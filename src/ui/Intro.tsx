@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { keepLang, langGuessed, t } from '../i18n/index.ts'
+import { Doors } from './Doors.tsx'
 import { Icon } from './Icon.tsx'
 import { Logo } from './Logo.tsx'
 import { Langs } from './Tongue.tsx'
@@ -37,7 +38,7 @@ export function Intro({ music, onMusic, onShot, onDone }: { /** Musique permise 
   // Échap passe l'intro où que soit le curseur
   useEffect(() => { const key = (e: KeyboardEvent) => { if (e.key === 'Escape') leave() }; addEventListener('keydown', key); return () => removeEventListener('keydown', key) })
   return <div className={`opening shot-${Math.max(0, shot)}${leaving ? ' out' : ''}`} role="dialog" aria-modal="true" aria-label={t('Introduction')} onClick={() => (gate ? begin(true) : !end && next())}>
-    {gate && <div className="gate" key="gate">{ask && <div className="tongues" onClick={(e) => e.stopPropagation()}><b>{t('Ta langue ?')}</b><Langs /></div>}<p>{music ? t('Monte le son.') : t('Prêt à partir ?')}</p><button ref={go} className="primary" onClick={(e) => { e.stopPropagation(); begin(true) }}><Icon name="play" />{t("Lancer l'intro")}</button>{music && <button className="quiet" onClick={(e) => { e.stopPropagation(); begin(false) }}>{t('Sans musique')}</button>}</div>}
+    {gate && <div className="gate" key="gate">{ask && <div className="tongues" onClick={(e) => e.stopPropagation()}><b>{t('Ta langue ?')}</b><Langs /></div>}<p>{music ? t('Monte le son.') : t('Prêt à partir ?')}</p><button ref={go} className="primary" onClick={(e) => { e.stopPropagation(); begin(true) }}><Icon name="play" />{t("Lancer l'intro")}</button>{music && <button className="quiet" onClick={(e) => { e.stopPropagation(); begin(false) }}>{t('Sans musique')}</button>}<div className="about"><h1>{t('ALL BLUE : la carte du monde de One Piece en 3D')}</h1><p>{t('Les îles, leur histoire, les personnages, les combats et les voyages des équipages, sans spoiler au-delà de ta progression.')}</p><Doors /></div></div>}
     {shot >= 0 && shot < 2 && <div className="king" key="king"><img src={KING} alt="" width="370" height="400" /></div>}
     {shot === 0 && <p key="a" className="line"><span>{t('Un homme a')}</span><span>{t('tout conquis.')}</span><small>{t('Gol D. Roger, le roi des pirates')}</small></p>}
     {shot === 1 && <p key="b" className="line"><span>{t('« Mon trésor ?')}</span><span>{t('Cherchez-le !')}</span><span>{t("J'ai tout laissé là-bas. »")}</span></p>}

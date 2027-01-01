@@ -1,3 +1,4 @@
+import { Doors } from './Doors.tsx'
 import { useEffect, useRef, useState } from 'react'
 import { t } from '../i18n/index.ts'
 import { LATEST_CHAPTER, arcAt, episodeToChapter } from '../data/index.ts'
@@ -49,6 +50,7 @@ export function ProgressDialog({ current, onDone }: { current: Progress | null; 
         {!current && <p className="legal notice">{t('Il peut y avoir des erreurs : merci de les signaler depuis la page Contact.')}</p>}
         {!current && <p className="legal">{t('Site de fan, gratuit et non officiel. One Piece © Eiichiro Oda / Shueisha, Toei Animation.')}</p>}
       </form>
+      {!current && <Doors />}
     </dialog>
   )
 }
