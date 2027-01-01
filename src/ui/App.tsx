@@ -10,8 +10,9 @@ import { BountyWall } from './BountyWall.tsx'
 import { CrewPanel } from './CrewPanel.tsx'
 import { Codex } from './Codex.tsx'
 import { Logbook } from './Logbook.tsx'
-import { Narrator, pagesOf, readingTime, type Mode } from './Narrator.tsx'
-import { Intro, introDue } from './Intro.tsx'
+import { Narrator } from './Narrator.tsx'
+import { pagesOf, readingTime, type Mode } from './story.ts'
+import { Intro, introDue, introSeen } from './Intro.tsx'
 import { Boarding } from './Boarding.tsx'
 import { Icon, type IconName } from './Icon.tsx'
 import { LayerPanel } from './LayerPanel.tsx'
@@ -176,6 +177,7 @@ export function App() {
   // La musique de l'intro accompagne le visiteur jusqu'au globe, puis s'efface
   const theme = useRef(false)
   useEffect(() => { if (ready && theme.current) { theme.current = false; stopMusic() } }, [ready])
+  useEffect(() => { if (ready) introSeen() }, [ready])
   const arrived = useRef(false)
   const locked = ready && !!want && (entry(want.to)?.ch ?? 0) > limit
   useEffect(() => {

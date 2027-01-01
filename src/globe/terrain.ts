@@ -1,32 +1,16 @@
 import * as THREE from 'three'
-import type { Biome, Place } from '../data/types.ts'
+import type { Place } from '../data/types.ts'
 import { paintDecal } from './decal.ts'
 import { plainTree, treeGeometry } from './flora.ts'
 import { layoutOf } from './layout.ts'
-import { carve, createCanals } from './canals.ts'
+import { createCanals } from './canals.ts'
 import { createLife } from './life.ts'
 import { bubbleMaterial, cloudMaterial, glassMaterial, paintMaterial, shallowMaterial, terrainMaterial } from './materials.ts'
-import { DEG, R, clamp, fbm, lerp, rng, smooth, toVec } from './math.ts'
-import { HOLY, createHolyLand, holyHeight, holyWidth } from './holyland.ts'
-import { frameOf, ground, modelIsland, type Model, type Raw } from './model.ts'
+import { DEG, R, rng } from './math.ts'
+import { isletShape, type IsletModel, type RedLineModel } from './decor.ts'
+import { createHolyLand } from './holyland.ts'
+import { SEABED, SKY, frameOf, modelIsland, orient, placeAltitude, type Model, type Raw } from './model.ts'
 import { riverMaterial } from './water.ts'
-import { shapeOf } from './shapes.ts'
-
-const SKY = 0.75
-/** Profondeur de l'Île des Hommes-Poissons, visible par une ouverture dans la mer. */
-const SEABED = -0.42
-/** Hauteur à laquelle un trajet passe au-dessus d'un lieu. */
-export function placeAltitude(p: Place): number {
-  if (p.id === 'reverse') return 0.98
-  if (p.id === 'marygeoise') return 0.8
-  if (p.id === 'gyojin') return SEABED
-  return p.level?.kind === 'ciel' ? SKY : 0.03
-}
-export function orient(obj: THREE.Object3D, lon: number, lat: number, alt: number) {
-  toVec(lon, lat, alt, obj.position)
-  obj.rotation.set(-lat * DEG, lon * DEG, 0, 'YXZ')
-  obj.rotateX(Math.PI / 2)
-}
 
 export interface Island { group: THREE.Group; detail(distance: number): void; update(time: number, limit: number): void }
 
@@ -37,14 +21,15 @@ const solid = (m: Raw, index = m.index) => {
   return g
 }
 
+/** Les mêmes sommets avec moins de triangles. */
+const thin = (g: THREE.BufferGeometry, index: Uint32Array) => { const o = new THREE.BufferGeometry(); for (const k of Object.keys(g.attributes)) o.setAttribute(k, g.getAttribute(k)); return o.setIndex(new THREE.BufferAttribute(index, 1)) }
+
 /** Met en scène une île déjà calculée. */
 export function createIsland(p: Place, model: Model = modelIsland(p)): Island {
   const group = new THREE.Group(), { r, sky, shape, unit } = frameOf(p), rand = rng(p.id + ' bulles')
   const mesh = (g: THREE.BufferGeometry, m: THREE.Material, to: THREE.Object3D = group) => { const o = new THREE.Mesh(g, m); o.castShadow = o.receiveShadow = true; to.add(o); return o }
   const near = new THREE.Group()
   group.add(near)
-  /** Les mêmes sommets avec moins de triangles. */
-  const thin = (g: THREE.BufferGeometry, index: Uint32Array) => { const o = new THREE.BufferGeometry(); for (const k of Object.keys(g.attributes)) o.setAttribute(k, g.getAttribute(k)); return o.setIndex(new THREE.BufferAttribute(index, 1)) }
   const fine = model.soil && solid(model.soil), middle = fine && thin(fine, model.middle!), coarse = fine && thin(fine, model.coarse!)
   const soil = coarse ? mesh(coarse, terrainMaterial(shape.look)) : null
   if (model.water) mesh(solid(model.water), riverMaterial).castShadow = false
@@ -89,93 +74,31 @@ export function createIsland(p: Place, model: Model = modelIsland(p)): Island {
 export interface Layered { group: THREE.Object3D; detail(alt: number, away?: number, city?: number): void; update?(time: number): void }
 
 /** Îlots anonymes qui peuplent les mers, sans rapport avec un lieu de l'histoire. */
-export function createIslets(places: Place[], routes: { lon: number; lat: number }[][]): Layered {
-  const g = new THREE.Group(), swaps: [THREE.InstancedMesh, THREE.BufferGeometry, THREE.BufferGeometry][] = [], rand = rng('ilots'), kinds: Biome[] = ['plaine', 'jungle', 'roche', 'plaine', 'neige']
-  const models = Array.from({ length: 10 }, (_, i) => { const shape = shapeOf({ id: 'ilot' + i, biome: kinds[i % 5] }); return { ...ground(shape, 15, 48, 0.005), mat: terrainMaterial(shape.look, 0.7) } })
-  const spots: [number, number][][] = models.map(() => [])
-  for (let i = 0; i < 520; i++) {
-    const lon = rand() * 360 - 180, lat = Math.asin(rand() * 1.8 - 0.9) / DEG
-    const red = Math.min(Math.abs(lon), 180 - Math.abs(lon)) * Math.cos(lat * DEG)
-    if (red < 5 || (Math.abs(lat) > 8.5 && Math.abs(lat) < 16)) continue
-    if (places.some((p) => Math.hypot((p.lon - lon) * Math.cos(lat * DEG), p.lat - lat) < p.size * 1.6 + 1)) continue
-    if (routes.some((r) => r.some((p) => Math.hypot((p.lon - lon) * Math.cos(lat * DEG), p.lat - lat) < 1.5))) continue // la voie est libre pour les navires
-    spots[Math.abs(lat) > 45 ? 4 + 5 * (i % 2) : i % 10 === 4 || i % 10 === 9 ? 1 : i % 10].push([lon, lat])
-  }
-  const o = new THREE.Object3D()
-  models.forEach(({ fine: geo, coarse, mat }, i) => {
-    if (!spots[i].length) return
-    const m = new THREE.InstancedMesh(geo, mat, spots[i].length)
-    spots[i].forEach(([lon, lat], j) => { orient(o, lon, lat, 0); o.rotateY(rand() * 6.3); o.scale.setScalar(0.05 + rand() * 0.1); o.updateMatrix(); m.setMatrixAt(j, o.matrix) })
-    m.frustumCulled = false
-    m.receiveShadow = true
-    g.add(m)
-    swaps.push([m, geo, coarse])
-  })
-  return { group: g, detail(alt) { for (const [m, fine, coarse] of swaps) m.geometry = alt < 10 ? fine : coarse } }
+export function createIslets(): Layered & { fill(m: IsletModel[]): void } {
+  const g = new THREE.Group(), swaps: [THREE.InstancedMesh, THREE.BufferGeometry, THREE.BufferGeometry][] = []
+  return { group: g, detail(alt) { for (const [m, fine, coarse] of swaps) m.geometry = alt < 10 ? fine : coarse }, fill(models) {
+    models.forEach(({ soil, coarse, matrix }, i) => {
+      if (!matrix.length) return
+      const geo = solid(soil), m = new THREE.InstancedMesh(geo, terrainMaterial(isletShape(i).look, 0.7), matrix.length / 16)
+      m.instanceMatrix = new THREE.InstancedBufferAttribute(matrix, 16)
+      m.frustumCulled = false
+      m.receiveShadow = true
+      g.add(m)
+      swaps.push([m, geo, thin(geo, coarse)])
+    })
+  } }
 }
 
-/** Red Line : l'unique continent, un anneau qui passe par les pôles (longitudes 0 et 180). */
-export function createRedLine(): Layered {
-  const HALF = 850, CITY = 420, N = 2160, W = 116, half = 2.9, pos: number[] = [], hs: number[] = [], paint: number[] = [], idx: number[] = [], v = new THREE.Vector3(), nrm = new THREE.Vector3()
-  const zone = 20 * DEG, turn = Math.PI * 2
-  /** Bruit le long de l'anneau, raccordé en douceur là où l'anneau se referme. */
-  const ring = (t: number, u: number, f: number, k: number) => {
-    const n = (x: number) => fbm(x * f + 200, u * k + f * 3)
-    const w = smooth(turn - zone - 0.12, turn - zone, t)
-    return w ? n(t) * (1 - w) + n(t - turn) * w : n(t)
-  }
-  const H = (t: number, u: number) => {
-    const cs = Math.cos(t), sn = Math.sin(t), lat = Math.asin(sn) / DEG
-    const wild = 0.72 + 0.32 * ring(t, Math.sign(u), 11, 1.7) + (ring(t, Math.sign(u), 38, 2.3) - 0.5) * 0.1
-    const z = -(lat - HOLY.lat) * DEG * R, x = -u * half * DEG * R // repère de Marie-Joie
-    const width = cs > 0 ? lerp(0.95 + (wild - 0.88) * 0.25, wild, smooth(13, 21, Math.abs(lat))) : holyWidth(z, wild, u < 0 ? 5 : 70)
-    const cliff = smooth(0, 0.13, width - Math.abs(u))
-    let h = cliff * (0.36 + 0.24 * ring(t, u, 18, 1.6) + 0.13 * ring(t, u, 48, 3.4))
-    if (cs > 0) h = carve((u * half) / cs, lat, h, cliff) // Reverse Mountain et ses canaux
-    if (cs < 0) h = holyHeight(x, z, h, Math.abs(u), width)
-    return h - 0.03
-  }
-  // La moitié des rangées est réservée aux 20° de part et d'autre de Reverse Mountain, où passent les canaux
-  // et un cinquième à Marie-Joie, dont la falaise se voit de tout près
-  const c0 = Math.PI - 12 * DEG, c1 = Math.PI + 6 * DEG, rest = N - HALF - CITY, before = Math.round((rest * (c0 - zone)) / (turn - 2 * zone - (c1 - c0)))
-  const row = (i: number) => {
-    if (i <= HALF) return -zone + (i / HALF) * 2 * zone
-    const k = i - HALF
-    return k <= before ? lerp(zone, c0, k / before) : k <= before + CITY ? lerp(c0, c1, (k - before) / CITY) : lerp(c1, turn - zone, (k - before - CITY) / (rest - before))
-  }
-  for (let i = 0; i <= N; i++) for (let j = 0; j <= W; j++) {
-    const t = row(i), u = (j / W) * 2 - 1, x = u * half * DEG, h = H(t, u)
-    v.set(Math.sin(x), Math.sin(t) * Math.cos(x), Math.cos(t) * Math.cos(x)).multiplyScalar(R + h)
-    pos.push(v.x, v.y, v.z); hs.push(h, 0, 0)
-    paint.push(0.16, 0.05, 0.05, 0)
-    if (i < N && j < W) { const a = i * (W + 1) + j, b = a + W + 1; idx.push(a, a + 1, b, a + 1, b + 1, b) }
-  }
-  // Creux assombris une fois pour toutes : les ombres portées glissaient et scintillaient sur une si grande falaise
-  const at = (i: number, j: number) => hs[(clamp(i, 0, N) * (W + 1) + clamp(j, 0, W)) * 3]
-  for (let i = 0; i <= N; i++) for (let j = 4; j <= W - 4; j++) {
-    const mean = (at(i - 6, j) + at(i + 6, j) + at(i, j - 7) + at(i, j + 7) + at(i, j - 13) + at(i, j + 13)) / 6
-    paint[(i * (W + 1) + j) * 4 + 3] = clamp((mean - at(i, j)) * 2.6, 0, 0.62)
-  }
-  const geo = new THREE.BufferGeometry()
-  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3))
-  geo.setIndex(idx)
-  geo.computeVertexNormals()
-  const n = geo.getAttribute('normal')
-  for (let i = 0; i < n.count; i++) hs[i * 3 + 1] = 1 - nrm.fromBufferAttribute(n, i).dot(v.set(pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]).normalize())
-  geo.setAttribute('aHS', new THREE.Float32BufferAttribute(hs, 3))
-  geo.setAttribute('aPaint', new THREE.Float32BufferAttribute(paint, 4))
-  // De loin, une rangée sur trois et une colonne sur deux suffisent, sauf autour de Reverse Mountain et de ses canaux
-  const far = new THREE.BufferGeometry(), rough: number[] = []
-  for (const k of Object.keys(geo.attributes)) far.setAttribute(k, geo.getAttribute(k))
-  for (let i = 0; i < N; ) { const di = i < HALF ? 1 : Math.min(3, N - i), dj = 2; for (let j = 0; j < W; j += dj) { const a = i * (W + 1) + j, b = a + di * (W + 1); rough.push(a, a + dj, b, a + dj, b + dj, b) } i += di }
-  far.setIndex(rough)
+/** Red Line : l'unique continent, un anneau qui passe par les pôles (longitudes 0 et 180). Son relief arrive par `fill`. */
+export function createRedLine(): Layered & { fill(m: RedLineModel): void } {
+  let geo = new THREE.BufferGeometry(), far = geo
   const line = new THREE.Mesh(geo, terrainMaterial({ shore: '#7a3a2c', low: '#b9583c', high: '#a24a33', rock: '#9c412d', peak: '#d79a80', peakAt: 1.18, beach: 0.001 }, 1.6))
   const g = new THREE.Group()
   g.add(line, createCanals())
 
   const holy = createHolyLand()
   g.add(holy.group)
-  return { group: g, update: holy.update, detail(alt, away = 0, city = 9) { line.geometry = alt < 12 && away < 7 ? geo : far; holy.detail(city) } }
+  return { group: g, update: holy.update, detail(alt, away = 0, city = 9) { line.geometry = alt < 12 && away < 7 ? geo : far; holy.detail(city) }, fill(m) { geo = solid(m.soil); far = thin(geo, m.rough) } }
 }
 
 /**

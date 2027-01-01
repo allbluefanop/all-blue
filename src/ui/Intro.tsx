@@ -10,25 +10,30 @@ const get = (s: () => Storage, k: string) => { try { return s().getItem(k) } cat
 /** L'intro joue une fois par visite, sauf si le visiteur l'a coupée dans les réglages. */
 export const wantsIntro = () => !get(() => localStorage, OFF)
 export const introDue = () => wantsIntro() && !get(() => sessionStorage, SEEN)
+/** À ne noter qu'une fois la progression choisie : recharger l'accueil ne doit pas faire perdre l'intro. */
+export const introSeen = () => { try { sessionStorage.setItem(SEEN, '1') } catch { /* navigation privée */ } }
 export const setIntro = (on: boolean) => { try { if (on) localStorage.removeItem(OFF); else localStorage.setItem(OFF, '1') } catch { /* navigation privée */ } }
 
 /** Durée de chaque plan avant le titre, en ms. Rien ici ne dépasse le premier chapitre. */
 const SHOTS = [2900, 4300, 3300]
 
 export function Intro({ music, onMusic, onShot, onDone }: { /** Musique permise par les réglages. */ music: boolean; /** Appelé pendant un clic : aucun navigateur n'accepte de son avant. */ onMusic(): void; /** Numéro du plan : le globe bouge avec le texte. */ onShot(n: number): void; onDone(): void }) {
-  const [shot, setShot] = useState(() => (matchMedia('(prefers-reduced-motion: reduce)').matches ? SHOTS.length : -1)), [leaving, setLeaving] = useState(false)
+  const [shot, setShot] = useState(-1), [leaving, setLeaving] = useState(false)
   const go = useRef<HTMLButtonElement>(null), end = shot >= SHOTS.length, gate = shot < 0
   const begin = (loud: boolean) => { if (loud && music) onMusic(); setShot(0) }
+  /** Un double clic ne doit pas avaler un plan. */
+  const since = useRef(0), next = () => { if (performance.now() - since.current > 700) setShot(shot + 1) }
   useEffect(() => {
+    since.current = performance.now()
     onShot(shot)
     if (end || shot < 0) return go.current?.focus({ preventScroll: true })
     const id = setTimeout(() => setShot(shot + 1), SHOTS[shot])
     return () => clearTimeout(id)
   }, [shot, end, onShot])
-  const leave = () => { if (leaving) return; try { sessionStorage.setItem(SEEN, '1') } catch { /* navigation privée */ } setLeaving(true); setTimeout(onDone, 480) }
+  const leave = () => { if (leaving) return; setLeaving(true); setTimeout(onDone, 480) }
   // Échap passe l'intro où que soit le curseur
   useEffect(() => { const key = (e: KeyboardEvent) => { if (e.key === 'Escape') leave() }; addEventListener('keydown', key); return () => removeEventListener('keydown', key) })
-  return <div className={`opening shot-${Math.max(0, shot)}${leaving ? ' out' : ''}`} role="dialog" aria-modal="true" aria-label={t('Introduction')} onClick={() => (gate ? begin(true) : !end && setShot(shot + 1))}>
+  return <div className={`opening shot-${Math.max(0, shot)}${leaving ? ' out' : ''}`} role="dialog" aria-modal="true" aria-label={t('Introduction')} onClick={() => (gate ? begin(true) : !end && next())}>
     {gate && <div className="gate" key="gate"><p>{music ? t('Monte le son.') : t('Prêt à partir ?')}</p><button ref={go} className="primary" onClick={(e) => { e.stopPropagation(); begin(true) }}><Icon name="play" />{t("Lancer l'intro")}</button>{music && <button className="quiet" onClick={(e) => { e.stopPropagation(); begin(false) }}>{t('Sans musique')}</button>}</div>}
     {shot >= 0 && shot < 2 && <div className="king" key="king"><img src={KING} alt="" width="370" height="400" /></div>}
     {shot === 0 && <p key="a" className="line"><span>{t('Un homme a')}</span><span>{t('tout conquis.')}</span><small>{t('Gol D. Roger, le roi des pirates')}</small></p>}

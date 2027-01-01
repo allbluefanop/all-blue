@@ -26,6 +26,8 @@ import { blanks } from '../src/data/site.ts'
 import { SOUND_CREDITS } from '../src/data/credits.ts'
 import { LINKS } from '../src/data/links.ts'
 import { DEPTH } from '../src/data/depth.ts'
+import { pagesOf } from '../src/ui/story.ts'
+import { knownSteps } from '../src/globe/timeline.ts'
 import { LANGS } from '../src/i18n/index.ts'
 import { load, sources } from './i18n.ts'
 
@@ -77,6 +79,12 @@ for (const c of CREWS) {
     if (!keys.includes(k)) fail(`récit sans étape : ${c.id} ${k}`)
     for (const [ch] of [...t.story, ...(t.mer ? [t.mer] : [])]) if (ch > LATEST_CHAPTER) fail(`récit trop tardif : ${c.id} ${k}`)
   }
+}
+// Un voyage ne se tait jamais, quelle que soit la progression du visiteur, et ne raconte rien de plus tardif
+for (const c of CREWS) for (let limit = c.ch; limit <= LATEST_CHAPTER; limit++) for (const step of knownSteps(c, limit)) for (const sailing of [true, false]) for (const mode of ['short', 'full'] as const) {
+  const pages = pagesOf(c, { step, sailing }, limit, mode), at = `${c.id} ${step.place}@${step.ch}, chapitre ${limit}, ${mode}${sailing ? ', en mer' : ''}`
+  if (!pages.length || pages.some(([, text]) => !text)) fail(`voyage muet : ${at}`)
+  if (pages.some(([ch]) => ch > limit) || PLACE.get(step.place)!.ch > limit) fail(`voyage trop bavard : ${at}`)
 }
 for (const id of Object.keys(CREW_LOG)) if (!CREWS.some((c) => c.id === id)) fail(`journal : équipage inconnu « ${id} »`)
 for (const id of Object.keys(DEPTH)) if (!PLACE.has(id)) fail(`en profondeur : lieu inconnu « ${id} »`)

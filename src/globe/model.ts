@@ -4,7 +4,7 @@ import type { Stamp } from './decal.ts'
 import type { TreeKind } from './flora.ts'
 import { bluffs, busy, layoutOf, terraces } from './layout.ts'
 import { buildLandmarks, floraOf, paved } from './landmarks.ts'
-import { DEG, R, clamp, fbm, rng } from './math.ts'
+import { DEG, R, clamp, fbm, rng, toVec } from './math.ts'
 import { lite } from './lite.ts'
 import { Sculpt } from './sculpt.ts'
 import { shapeOf, type Shape } from './shapes.ts'
@@ -16,6 +16,22 @@ import { shapeOf, type Shape } from './shapes.ts'
 
 /** Hauteur de la nappe turquoise au-dessus de l'océan : juste assez pour ne pas scintiller. */
 const SEA = 0.0035
+
+export const SKY = 0.75
+/** Profondeur de l'Île des Hommes-Poissons, visible par une ouverture dans la mer. */
+export const SEABED = -0.42
+/** Hauteur à laquelle un trajet passe au-dessus d'un lieu. */
+export function placeAltitude(p: Place): number {
+  if (p.id === 'reverse') return 0.98
+  if (p.id === 'marygeoise') return 0.8
+  if (p.id === 'gyojin') return SEABED
+  return p.level?.kind === 'ciel' ? SKY : 0.03
+}
+export function orient(obj: THREE.Object3D, lon: number, lat: number, alt: number) {
+  toVec(lon, lat, alt, obj.position)
+  obj.rotation.set(-lat * DEG, lon * DEG, 0, 'YXZ')
+  obj.rotateX(Math.PI / 2)
+}
 
 /** Maillage du sol en rayons d'île ; `coarse` est un second découpage pour la vue lointaine. */
 export function ground(shape: Shape, rings: number, segs: number, bend: number) {

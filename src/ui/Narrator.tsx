@@ -2,28 +2,18 @@ import { useEffect, useMemo, useState } from 'react'
 import { PLACE, type Crew, type Step } from '../data/index.ts'
 import { IMAGES, creditOf } from '../data/images.ts'
 import { logOf } from '../data/logbook.ts'
-import { TALES } from '../data/tales.ts'
 import type { Phase } from '../globe/Globe.ts'
-import { knownSteps, noteOf } from '../globe/timeline.ts'
+import { knownSteps } from '../globe/timeline.ts'
 import { t } from '../i18n/index.ts'
 import { EntryLine } from './Logbook.tsx'
 import { Icon } from './Icon.tsx'
 import { useMusic } from './Music.tsx'
 import { SCORE } from '../data/music.ts'
 import { appleLink } from '../music.ts'
+import { pagesOf, type Mode } from './story.ts'
 
-export type Mode = 'short' | 'full'
 const base = `${import.meta.env.BASE_URL}images/`
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches
-
-/** Ce qui se lit pendant une phase du voyage, limité à ce que le visiteur connaît. */
-export function pagesOf(crew: Crew, { step, sailing }: Phase, limit: number, mode: Mode): [ch: number, text: string][] {
-  const tale = TALES[crew.id]?.[`${step.place}@${step.ch}`], note = noteOf(step, limit)
-  if (sailing) return mode === 'full' && tale?.mer && tale.mer[0] <= limit ? [tale.mer] : []
-  const story = mode === 'full' ? (tale?.story ?? []).filter(([ch]) => ch <= limit) : []
-  return story.length ? story : note ? [[step.until ?? step.ch, note]] : []
-}
-export const readingTime = (text: string) => 1.2 + text.length / 21
 
 function imageFor(step: Step, ch: number, limit: number) {
   const near = (IMAGES[step.place] ?? []).filter((i) => i.ep && (i.ch ?? 0) <= limit && (step.ch < 1 || ((i.ch ?? step.ch) >= step.ch - 4 && (i.ch ?? 0) <= (step.until ?? step.ch) + 12)))
@@ -31,12 +21,12 @@ function imageFor(step: Step, ch: number, limit: number) {
 }
 
 /** Le texte s'écrit lettre après lettre. La version complète reste lisible par les lecteurs d'écran. */
-function Typed({ text, done, onDone }: { text: string; done: boolean; onDone(): void }) {
+function Typed({ text, done, speed, onDone }: { text: string; done: boolean; speed: number; onDone(): void }) {
   const [n, setN] = useState(0)
   const full = done || still || n >= text.length
   useEffect(() => {
     if (full) { onDone(); return }
-    const id = setTimeout(() => setN(n + 1), /[.!?…]/.test(text[n - 1] ?? '') ? 230 : /[,;:]/.test(text[n - 1] ?? '') ? 95 : 19)
+    const id = setTimeout(() => setN(n + Math.ceil(speed / 2)), (/[.!?…]/.test(text[n - 1] ?? '') ? 230 : /[,;:]/.test(text[n - 1] ?? '') ? 95 : 19) / speed)
     return () => clearTimeout(id)
   }, [n, full, text])
   return <p className="typed"><span className="sr">{text}</span><span aria-hidden="true">{full ? text : text.slice(0, n)}{!full && <i />}<span className="ghost">{full ? '' : text.slice(n)}</span></span></p>
@@ -86,7 +76,7 @@ export function Narrator(p: {
       {(now || log.length > 0) && <div className={`story${pic ? ' has-pic' : ''}`} key={`s${index}${sailing}`} aria-live="polite">
         {pic && <figure key={pic.src}><img src={base + pic.src} alt={pic.alt} /><figcaption>{creditOf(pic)}</figcaption></figure>}
         <div className="tell">
-          {now && <Typed key={page} text={now[1]} done={rushed === page} onDone={() => setWritten(page)} />}
+          {now && <Typed key={page} text={now[1]} done={rushed === page} speed={mode === 'short' ? p.speed : 1} onDone={() => setWritten(page)} />}
           {log.length > 0 && (written >= page || !now) && <ul className="entries">{log.map((e) => <EntryLine key={e.kind + e.ch + e.text} e={e} />)}</ul>}
         </div>
       </div>}

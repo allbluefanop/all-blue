@@ -1,7 +1,7 @@
 import { PLACE, PLACES, type Place } from '../data/index.ts'
 import { ascentPath, descentPath, summitPoint, type Blue, type GeoPoint } from './canals.ts'
 import { DEG, R, clamp, lerp, lonDelta } from './math.ts'
-import { placeAltitude } from './terrain.ts'
+import { placeAltitude } from './model.ts'
 
 export type { GeoPoint }
 export const HOLE = { lon: 173, lat: -8.2, radius: 3.7 }
@@ -138,3 +138,10 @@ export function routeOf(fromId: string, toId: string, lane: number): GeoPoint[] 
   return r
 }
 export const routeLength = (r: GeoPoint[]) => r.reduce((n, p, i) => n + (i ? len(r[i - 1], p) : 0), 0)
+
+/** File de navigation de chaque équipage, en degrés, autour de la route commune. */
+export const laneOf = (i: number) => Math.ceil(i / 2) * (i % 2 ? -1 : 1) * 0.12
+/** Routes déjà calculées en arrière-plan, reprises telles quelles par la page. */
+export type SavedRoute = [key: string, path: GeoPoint[]]
+export const savedRoutes = (): SavedRoute[] => [...cache]
+export const learnRoutes = (list: SavedRoute[]) => { for (const [k, r] of list) if (!cache.has(k)) cache.set(k, r) }

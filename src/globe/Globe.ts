@@ -13,8 +13,10 @@ import { createWeather, daylight } from './weather.ts'
 import { createSeaNames } from './seanames.ts'
 import type { Model } from './model.ts'
 import { HOLY } from './holyland.ts'
-import { createIsland, eveGlow, createIslets, createRedLine, placeAltitude, type Island } from './terrain.ts'
-import { HOLE, berthReach, routeOf, routeLength } from './routes.ts'
+import { createIsland, eveGlow, createIslets, createRedLine, type Island } from './terrain.ts'
+import { placeAltitude } from './model.ts'
+import type { Decor } from './decor.ts'
+import { HOLE, berthReach, laneOf, learnRoutes, routeLength } from './routes.ts'
 import { alongLeg, buildLegs, knownSteps, moored, whereIs, type Leg, type Where } from './timeline.ts'
 
 export interface Layers { horsSerie: boolean; poneglyphs: boolean; territories: boolean; marine: boolean }
@@ -61,14 +63,14 @@ interface Trip { crew: string; i: number; sailing: boolean; t: number }
 /** Lieux où le canon tonne, à partir du chapitre donné. */
 const CANNONS: Record<string, number> = { ohara: 397, enies: 430, marineford: 552 }
 
-/** File de navigation de chaque équipage, en degrés, autour de la route commune. */
-const laneOf = (i: number) => Math.ceil(i / 2) * (i % 2 ? -1 : 1) * 0.12
-
 /** Le globe complet. React ne lui parle que par `set()` et reçoit des évènements en retour. */
 export class Globe {
   readonly camera: GlobeCamera
   private redLine = createRedLine()
-  private islets = createIslets(PLACES, CREWS.flatMap((c, i) => c.steps.slice(1).map((to, k) => routeOf(c.steps[k].place, to.place, laneOf(i)))))
+  private islets = createIslets()
+  /** Le décor commun est affiché ; les îles ne sont préparées qu'ensuite. */
+  private settled = false
+  private decorMason = new Worker(new URL('./decormason.ts', import.meta.url), { type: 'module' })
   private renderer: THREE.WebGLRenderer
   private scene = new THREE.Scene()
   private planet = createPlanet()
@@ -108,7 +110,8 @@ export class Globe {
     root.append(overlay)
 
     this.camera = new GlobeCamera(root, matchMedia('(prefers-reduced-motion: reduce)').matches)
-    this.scene.add(this.planet.group, this.sun, this.sun.target, this.sky, this.weather.group, this.redLine.group, this.names.group, eveGlow(PLACE.get('gyojin')!), this.islets.group)
+    this.scene.add(this.planet.group, this.sun, this.sun.target, this.sky, this.weather.group, this.redLine.group, this.names.group, eveGlow(PLACE.get('gyojin')!))
+    this.redLine.group.visible = false
 
     for (const place of PLACES) {
       const el = document.createElement('button')
@@ -134,6 +137,9 @@ export class Globe {
       this.mats.set(crew.id + '?', new LineMaterial({ color: crew.color, linewidth: width, dashed: true, dashSize: 0.07, gapSize: 0.06, transparent: true, opacity: 0.85 }))
     }
 
+    this.decorMason.onmessage = (e: MessageEvent<Decor>) => void this.settle(e.data)
+    this.decorMason.onerror = () => void import('./decor.ts').then((m) => this.settle(m.modelDecor())) // arrière-plan indisponible : on calcule sur place
+
     this.ro = new ResizeObserver(() => this.resize())
     this.ro.observe(root)
     this.resize()
@@ -142,6 +148,18 @@ export class Globe {
     this.renderer.debug.checkShaderErrors = import.meta.env.DEV
     this.camera.update(0)
     void this.renderer.compileAsync(this.scene, this.camera.cam).then(() => { this.raf = requestAnimationFrame(this.frame) })
+  }
+
+  /** Met en place Red Line et les îlots, effets compris, dès que l'arrière-plan les a calculés. */
+  private async settle(d: Decor) {
+    this.decorMason.terminate()
+    if (this.gone) return
+    learnRoutes(d.routes)
+    this.redLine.fill(d.red); this.islets.fill(d.islets)
+    await this.renderer.compileAsync(this.islets.group, this.camera.cam, this.scene)
+    if (this.gone) return
+    this.scene.add(this.islets.group)
+    this.redLine.group.visible = this.settled = true
   }
 
   set(s: GlobeState) {
@@ -311,6 +329,7 @@ export class Globe {
   private fresh = true
   /** Dessine une fois les îles prêtes dans un coin de l'image, aussitôt recouvert : la carte graphique les reçoit maintenant, pas en plein survol. */
   private warmUp() {
+    if (!this.settled) return
     const s = this.state!, start = performance.now(), { w, h } = this.size
     while (this.ready.length && performance.now() - start < (s.waiting ? 45 : 1)) {
       const m = this.ready.shift()!, { group, detail, update } = m.island!, culled: THREE.Object3D[] = [], hidden: THREE.Object3D[] = []
@@ -496,7 +515,7 @@ export class Globe {
   }
 
   dispose() {
-    this.gone = true; this.masons.forEach((w) => w?.terminate())
+    this.gone = true; this.decorMason.terminate(); this.masons.forEach((w) => w?.terminate())
     cancelAnimationFrame(this.raf)
     this.ro.disconnect()
     this.camera.dispose()
