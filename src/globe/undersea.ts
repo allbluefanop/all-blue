@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { NOISE_GLSL, glassMaterial, seaOpen, waterClock } from './materials.ts'
+import { NOISE_GLSL, noiseMap, glassMaterial, seaOpen, waterClock } from './materials.ts'
 import type { Plume } from './particles.ts'
 import type { Sculpt } from './sculpt.ts'
 
@@ -14,7 +14,7 @@ const TAU = Math.PI * 2, RIM = 2.5, TOP = 1.52
 const CORAL = ['#ff7f9c', '#ff9f5a', '#c77dff', '#ffd166', '#4fd6c8', '#ff5d8f']
 
 const water = (fragment: string, o: THREE.ShaderMaterialParameters = {}) => new THREE.ShaderMaterial({
-  uniforms: { uTime: waterClock },
+  uniforms: { ...noiseMap, uTime: waterClock },
   vertexShader: 'varying vec3 vP; varying vec2 vUv; void main(){ vP=position; vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
   fragmentShader: `uniform float uTime; varying vec3 vP; varying vec2 vUv; ${NOISE_GLSL}
 float caustic(vec2 p){ float a=n3(vec3(p*4.,uTime*.35)), b=n3(vec3(p*4.+9.,uTime*.3+5.)); return pow(1.-abs(a-b),26.); }

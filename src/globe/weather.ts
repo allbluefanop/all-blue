@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { PLACES } from '../data/index.ts'
 import { clamp, smooth, toVec } from './math.ts'
-import { NOISE_GLSL } from './materials.ts'
+import { NOISE_GLSL, noiseMap } from './materials.ts'
 
 /** Durée d'une journée, en secondes. */
 const DAY = 240
@@ -34,7 +34,7 @@ const LIT = new Set(['ville', 'japon', 'gateau', 'forteresse', 'techno', 'navire
 /** Orages qui dérivent sur Grand Line, et lumières des villes la nuit. */
 export function createWeather() {
   const group = new THREE.Group()
-  const uniforms = { uTime: { value: 0 }, uFlash: { value: 0 }, uFade: { value: 1 }, uNight: { value: 0 } }
+  const uniforms = { ...noiseMap, uTime: { value: 0 }, uFlash: { value: 0 }, uFade: { value: 1 }, uNight: { value: 0 } }
   const cloud = new THREE.ShaderMaterial({
     uniforms, transparent: true, depthWrite: false,
     vertexShader: `attribute vec4 aPuff; varying vec2 vUv; varying float vS; void main(){ vUv=uv; vS=aPuff.w;

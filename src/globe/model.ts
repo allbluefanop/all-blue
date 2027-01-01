@@ -6,7 +6,7 @@ import { bluffs, busy, layoutOf, terraces } from './layout.ts'
 import { buildLandmarks, floraOf, paved } from './landmarks.ts'
 import { DEG, R, clamp, fbm, rng, toVec } from './math.ts'
 import { lite } from './lite.ts'
-import { slim, weld } from './weld.ts'
+import { only, slim, weld } from './weld.ts'
 import { Sculpt } from './sculpt.ts'
 import { shapeOf, type Shape } from './shapes.ts'
 
@@ -47,7 +47,7 @@ export function ground(shape: Shape, rings: number, segs: number, bend: number) 
     put(x, z, h)
   }
   const mesh = (di: number, dj: number) => {
-    const id = (i: number, j: number) => (i === 0 ? 0 : 1 + (i - 1) * segs + (j % segs)), out: number[] = []
+    const id = (i: number, j: number) => (i === 0 ? 0 : 1 + (Math.min(i, rings) - 1) * segs + (j % segs)), out: number[] = []
     for (let i = 0; i < rings; i += di) for (let j = 0; j < segs; j += dj) {
       const a = id(i, j), b = id(i, j + dj), d = id(i + di, j), e = id(i + di, j + dj)
       if (i) out.push(a, b, e)
@@ -113,10 +113,12 @@ export function frameOf(p: Place) {
   return { r, sky: p.level?.kind === 'ciel', shape: bluffs(p, terraces(p, paved(p, shapeOf(p)))), unit: clamp(0.3 / r, 0.7, 1.5), floating: p.biome === 'navire' || p.biome === 'elephant' || p.id === 'tequila' || p.id === 'impeldown' }
 }
 
-export function modelIsland(p: Place): Model {
+/** Finesse d'un modèle : `phone` allège le sol, `far` ne garde que ce qui se voit de loin. */
+export type Grade = 'full' | 'phone' | 'far'
+export function modelIsland(p: Place, grade: Grade = 'full'): Model {
   const { r, sky, shape, unit, floating } = frameOf(p), rand = rng(p.id), bend = sky ? 0 : r / (2 * R), out: Model = { trees: [], stamps: [] }, { trees } = out
   if (!floating) {
-    const big = p.size > 1.8 || p.id === 'enies', lod = ground(shape, big ? 120 : 92, big ? 312 : 240, bend)
+    const big = p.size > 1.8 || p.id === 'enies', [rings, segs] = { full: big ? [120, 312] : [92, 240], phone: big ? [84, 216] : [60, 168], far: big ? [40, 104] : [30, 80] }[grade], lod = ground(shape, rings, segs, bend)
     out.soil = raw(lod.fine); out.coarse = slim(Uint32Array.from(lod.coarse.index!.array), lod.fine.attributes.position.count); out.middle = lod.middle!
   }
   const marks = buildLandmarks(p, floating ? { ...shape, h: () => 0 } : shape, unit, SEA / r), taken = busy(p, layoutOf(p, shape, unit))
@@ -124,9 +126,10 @@ export function modelIsland(p: Place): Model {
   if (!sky && p.id !== 'gyojin') { marks.far.bend(bend); marks.near.bend(bend) }
   if (!marks.water.empty) out.water = raw(marks.water.geometry(p.id === 'gyojin' ? 0 : bend))
   if (!marks.far.empty) { const far = raw(marks.far.geometry()), w = weld(far, lite(far.at, 0.018 / r, true)); out.far = w.soil; out.plain = w.lists[0] }
-  if (!marks.near.empty) out.near = weld(raw(marks.near.geometry())).soil
+  if (grade === 'far') { if (out.far) out.far = only(out.far, out.plain!); out.plain = out.coarse = out.middle = undefined }
+  else if (!marks.near.empty) out.near = weld(raw(marks.near.geometry())).soil
 
-  if (!floating) for (const grove of floraOf(p)) {
+  if (!floating && grade !== 'far') for (const grove of floraOf(p)) {
     const ground = grove.cover, kinds: TreeKind[] = grove.kind === 'feuillu' ? ['feuillu', 'feuillu', 'haut'] : [grove.kind], spots: [number, number, number, number][] = []
     for (let i = 0; i < grove.count * 12 && spots.length < grove.count * (ground ? 1 : 1.9); i++) {
       const a = rand() * Math.PI * 2, q = Math.sqrt(rand()), x = Math.cos(a) * q, z = Math.sin(a) * q, h = shape.h(x, z)
@@ -165,6 +168,7 @@ export function modelIsland(p: Place): Model {
       if (i < 60) for (let j = 0; j < 3; j++) { const b = a + (rand() - 0.5) * 0.24, m = q + (rand() - 0.35) * 0.16; s.puff('#ffffff', Math.cos(b) * m, -0.02 - rand() * 0.07, Math.sin(b) * m, 0.045 + rand() * 0.04, 0.75, 0.5, 0.9) }
     }
     const cloud = raw(s.geometry()), w = weld(cloud, lite(cloud.at, 0.03 / r, false)); out.cloud = w.soil; out.haze = w.lists[0]
+    if (grade === 'far') { out.cloud = only(out.cloud, out.haze); out.haze = undefined }
   } else if (!floating && p.id !== 'gyojin') out.shallow = raw(shallows(shape, r))
   return out
 }

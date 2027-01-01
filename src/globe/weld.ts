@@ -24,3 +24,14 @@ export function weld(m: Raw, ...lists: Uint32Array[]): { soil: Raw; lists: Index
   }
   return { soil: { at, index: slim(m.index ? Uint32Array.from(m.index, (i) => to[i]) : to, n) }, lists: lists.map((l) => slim(Uint32Array.from(l, (i) => to[i]), n)) }
 }
+
+/** Ne garde que les sommets dont cette liste de triangles a besoin. */
+export function only(m: Raw, index: Index): Raw {
+  const to = new Map<number, number>(), list = Uint32Array.from(index, (i) => { let k = to.get(i); if (k === undefined) to.set(i, (k = to.size)); return k }), at: Raw['at'] = {}
+  for (const [k, p] of Object.entries(m.at)) {
+    const array = new (p.array.constructor as new (n: number) => typeof p.array)(to.size * p.size)
+    for (const [from, i] of to) for (let j = 0; j < p.size; j++) array[i * p.size + j] = p.array[from * p.size + j]
+    at[k] = { ...p, array }
+  }
+  return { at, index: slim(list, to.size) }
+}

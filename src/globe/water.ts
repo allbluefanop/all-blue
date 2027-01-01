@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { NOISE_GLSL, waterClock } from './materials.ts'
+import { NOISE_GLSL, noiseMap, waterClock } from './materials.ts'
 
 type V3 = [number, number, number]
 
@@ -60,7 +60,7 @@ export class Waters {
 
 export const riverMaterial = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.22, metalness: 0, side: THREE.DoubleSide })
 riverMaterial.onBeforeCompile = (s) => {
-  s.uniforms.uTime = waterClock
+  Object.assign(s.uniforms, noiseMap, { uTime: waterClock })
   s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 aFlow; varying vec3 vFlow; varying vec2 vRun;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvFlow=aFlow; vRun=uv;')
   s.fragmentShader = s.fragmentShader
     .replace('#include <common>', `#include <common>\nuniform float uTime; varying vec3 vFlow; varying vec2 vRun; float froth, hot; ${NOISE_GLSL}`)

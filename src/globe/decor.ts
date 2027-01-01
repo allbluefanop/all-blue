@@ -49,8 +49,8 @@ function modelIslets(coast: Coast): IsletModel[] {
 }
 
 /** Hauts-fonds : ils suivent chaque golfe et chaque île détachée. */
-function lagoon(shore: (x: number, z: number) => number, r: number, bend: number): Raw {
-  const rings = 60, segs = 200, width = 0.085 / r + 0.06, pos: number[] = [], d: number[] = [], idx: number[] = []
+function lagoon(shore: (x: number, z: number) => number, r: number, bend: number, small: boolean): Raw {
+  const rings = small ? 40 : 60, segs = small ? 120 : 200, width = 0.085 / r + 0.06, pos: number[] = [], d: number[] = [], idx: number[] = []
   for (let i = 0; i <= rings; i++) for (let j = 0; j <= segs; j++) {
     const a = (j / segs) * Math.PI * 2, q = (i / rings) * 1.12, x = Math.cos(a) * q, z = Math.sin(a) * q
     pos.push(x, 0.0035 / r - q * q * bend, z); d.push(clamp(-shore(x, z) / width, -1, 1))
@@ -83,9 +83,9 @@ function woods(l: Land, shape: Shape, r: number, bend: number, flat: number): La
   return { kind: of[0], matrix: Float32Array.from(matrix), color: Float32Array.from(color) }
 }
 
-const modelLands = (): LandModel[] => LANDS.map((l, i) => {
-  const r = l.size * DEG * R, bend = r / (2 * R), flat = flatten(l), shape = landShape(l, i), { fine, coarse } = ground(shape, 84, 264, bend / flat)
-  return { soil: raw(fine), coarse: slim(Uint32Array.from(coarse.index!.array), coarse.attributes.position.count), shallow: lagoon(shape.shore, r, bend), trees: woods(l, shape, r, bend, flat) }
+const modelLands = (small: boolean): LandModel[] => LANDS.map((l, i) => {
+  const r = l.size * DEG * R, bend = r / (2 * R), flat = flatten(l), shape = landShape(l, i), { fine, coarse } = ground(shape, small ? 42 : 84, small ? 132 : 264, bend / flat)
+  return { soil: raw(fine), coarse: slim(Uint32Array.from(coarse.index!.array), coarse.attributes.position.count), shallow: lagoon(shape.shore, r, bend, small), trees: woods(l, shape, r, bend, flat) }
 })
 
 function modelRedLine(coast: Coast): RedLineModel {
@@ -148,8 +148,8 @@ function modelRedLine(coast: Coast): RedLineModel {
   return { soil: raw(geo), rough: Uint32Array.from(rough) }
 }
 
-export function modelDecor(): Decor {
+export function modelDecor(small = false): Decor {
   CREWS.forEach((c, i) => c.steps.slice(1).forEach((to, k) => routeOf(c.steps[k].place, to.place, laneOf(i))))
   const routes = savedRoutes(), coast = redCoast(routes)
-  return { red: modelRedLine(coast), islets: modelIslets(coast), lands: modelLands(), routes }
+  return { red: modelRedLine(coast), islets: modelIslets(coast), lands: modelLands(small), routes }
 }

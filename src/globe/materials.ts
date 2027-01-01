@@ -1,14 +1,32 @@
 import * as THREE from 'three'
+import { rng } from './math.ts'
+import { PHONE } from './memory.ts'
 
 /** Texture de sol vide, en attendant (ou faute de) celle de l'île. */
 const blank = new THREE.DataTexture(new Uint8Array(4), 1, 1)
 blank.needsUpdate = true
 
-export const NOISE_GLSL = /* glsl */ `
+/**
+ * Sur téléphone, le hasard est lu dans une petite image au lieu d'être calculé huit fois par appel : la mer et le sol coûtent bien moins.
+ * Chaque effet qui contient `NOISE_GLSL` doit donc recevoir `noiseMap` dans ses `uniforms`.
+ */
+export const noiseMap: { uNoise?: { value: THREE.Texture } } = {}
+if (PHONE) {
+  const N = 256, d = new Uint8Array(N * N * 2), r = rng('bruit')
+  for (let i = 0; i < N * N; i++) d[i * 2 + 1] = r() * 256
+  // Le rouge est le vert décalé : une seule lecture donne deux étages du volume
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) d[(y * N + x) * 2] = d[(((y + 239) % N) * N + ((x + 37) % N)) * 2 + 1]
+  const t = new THREE.DataTexture(d, N, N, THREE.RGFormat)
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true
+  noiseMap.uNoise = { value: t }
+}
+const N3 = PHONE ? `uniform sampler2D uNoise;
+float n3(vec3 p){ vec3 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); vec2 v=textureLod(uNoise,(i.xy+vec2(37.,239.)*i.z+f.xy+.5)/256.,0.).yx; return mix(v.x,v.y,f.z); }` : `
 float h31(vec3 p){ p=fract(p*.1031); p+=dot(p,p.zyx+31.32); return fract((p.x+p.y)*p.z); }
 float n3(vec3 p){ vec3 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
   return mix(mix(mix(h31(i),h31(i+vec3(1,0,0)),f.x),mix(h31(i+vec3(0,1,0)),h31(i+vec3(1,1,0)),f.x),f.y),
-             mix(mix(h31(i+vec3(0,0,1)),h31(i+vec3(1,0,1)),f.x),mix(h31(i+vec3(0,1,1)),h31(i+vec3(1,1,1)),f.x),f.y),f.z); }
+             mix(mix(h31(i+vec3(0,0,1)),h31(i+vec3(1,0,1)),f.x),mix(h31(i+vec3(0,1,1)),h31(i+vec3(1,1,1)),f.x),f.y),f.z); }`
+export const NOISE_GLSL = /* glsl */ `${N3}
 float fbm(vec3 p){ return n3(p)*.52+n3(p*2.1+7.)*.28+n3(p*4.3+3.)*.2; }`
 
 export interface Look {
@@ -32,7 +50,7 @@ export function terrainMaterial(look: Look, grain = 1): THREE.MeshStandardMateri
   }
   m.userData.decal = u.uDecal
   m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, u)
+    Object.assign(s.uniforms, u, noiseMap)
     s.vertexShader = s.vertexShader
       .replace('#include <common>', '#include <common>\nattribute vec4 aPaint; attribute vec3 aHS; varying vec4 vPaint; varying vec3 vL; varying vec3 vHS;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvPaint=aPaint; vL=position; vHS=aHS;')
@@ -90,7 +108,7 @@ export const nightFall = { value: 0 }
 export const seaOpen = { value: 0 }
 /** Hauts-fonds et écume qui suivent la forme de la côte. `aD` : 0 sur le rivage, 1 au large. */
 export const shallowMaterial = new THREE.ShaderMaterial({
-  transparent: true, depthWrite: false, uniforms: { uTime: waterClock, uTint: { value: new THREE.Color('#1ec3bf') } },
+  transparent: true, depthWrite: false, uniforms: { ...noiseMap, uTime: waterClock, uTint: { value: new THREE.Color('#1ec3bf') } },
   vertexShader: 'attribute float aD; varying float vD; varying vec3 vP; void main(){ vD=aD; vP=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
   fragmentShader: /* glsl */ `
 uniform float uTime; uniform vec3 uTint; varying float vD; varying vec3 vP; ${NOISE_GLSL}

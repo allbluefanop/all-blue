@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { R } from './math.ts'
-import { NOISE_GLSL as NOISE, waterClock } from './materials.ts'
+import { PHONE } from './memory.ts'
+import { NOISE_GLSL as NOISE, noiseMap, waterClock } from './materials.ts'
 
 const VERT = /* glsl */ `
 varying vec3 vP; varying vec3 vN; varying vec3 vV;
@@ -17,10 +18,10 @@ export interface Planet {
 
 export function createPlanet(): Planet {
   const group = new THREE.Group()
-  const shared = { uTime: { value: 0 }, uLight: { value: new THREE.Vector3(0, 0, 1) }, uAlt: { value: 20 }, uNight: { value: 0 }, uHole: { value: new THREE.Vector4(0, 0, 1, 0) } }
+  const shared = { ...noiseMap, uTime: { value: 0 }, uLight: { value: new THREE.Vector3(0, 0, 1) }, uAlt: { value: 20 }, uNight: { value: 0 }, uHole: { value: new THREE.Vector4(0, 0, 1, 0) } }
 
   const ocean = new THREE.Mesh(
-    new THREE.SphereGeometry(R, 256, 160),
+    new THREE.SphereGeometry(R, PHONE ? 144 : 256, PHONE ? 90 : 160),
     new THREE.ShaderMaterial({
       uniforms: shared, vertexShader: VERT,
       fragmentShader: /* glsl */ `

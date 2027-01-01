@@ -14,25 +14,26 @@ import { SEABED, SKY, frameOf, modelIsland, orient, placeAltitude, type Index, t
 import { PHONE, solid, thin } from './memory.ts'
 import { riverMaterial } from './water.ts'
 
-export interface Island { group: THREE.Group; detail(distance: number): void; update(time: number, limit: number): void }
+export interface Island { /** Version simple, pour la vue de loin (téléphones). */ far: boolean; dispose(): void; group: THREE.Group; detail(distance: number): void; update(time: number, limit: number): void }
 
 let lastPaint = 0
 /** Met en scène une île déjà calculée. */
-export function createIsland(p: Place, model: Model = modelIsland(p)): Island {
+export function createIsland(p: Place, model: Model = modelIsland(p), far = false): Island {
   const group = new THREE.Group(), { r, sky, shape, unit } = frameOf(p), rand = rng(p.id + ' bulles')
   const mesh = (g: THREE.BufferGeometry, m: THREE.Material, to: THREE.Object3D = group) => { const o = new THREE.Mesh(g, m); o.castShadow = o.receiveShadow = true; to.add(o); return o }
   const near = new THREE.Group()
   group.add(near)
-  const fine = model.soil && solid(model.soil), middle = fine && thin(fine, model.middle!), coarse = fine && thin(fine, model.coarse!)
+  const fine = model.soil && solid(model.soil), middle = fine && model.middle ? thin(fine, model.middle) : fine, coarse = fine && model.coarse ? thin(fine, model.coarse) : fine
   const soil = coarse ? mesh(coarse, terrainMaterial(shape.look)) : null
   if (model.water) mesh(solid(model.water), riverMaterial).castShadow = false
   /** Maillages à deux finesses : [objet, de près, de loin]. */
   const swaps: [THREE.Mesh, THREE.BufferGeometry, THREE.BufferGeometry][] = []
-  const both = (m: Raw, index: Index, mat: THREE.Material) => {
+  const both = (m: Raw, index: Index | undefined, mat: THREE.Material) => {
+    if (!index) { mesh(solid(m), mat); return }
     const full = solid(m), plain = thin(full, index)
     swaps.push([mesh(plain, mat), full, plain])
   }
-  if (model.far) both(model.far, model.plain!, paintMaterial)
+  if (model.far) both(model.far, model.plain, paintMaterial)
   if (model.near) mesh(solid(model.near), paintMaterial, near)
   const woods: [THREE.InstancedMesh, THREE.BufferGeometry, THREE.BufferGeometry][] = []
   for (const t of model.trees) {
@@ -43,7 +44,7 @@ export function createIsland(p: Place, model: Model = modelIsland(p)): Island {
     woods.push([m, treeGeometry(t.kind), plainTree(t.kind)])
   }
   if (model.cloud) {
-    both(model.cloud, model.haze!, cloudMaterial)
+    both(model.cloud, model.haze, cloudMaterial)
     if (p.id === 'skypiea') mesh(new THREE.CylinderGeometry(0.035, 0.1, SKY / r, 20, 1, true).translate(0, -SKY / r / 2, 0), glassMaterial).castShadow = false // Knock-Up Stream
   }
   if (model.shallow) { const w = mesh(solid(model.shallow), shallowMaterial); w.castShadow = false; w.renderOrder = 1 }
@@ -53,15 +54,20 @@ export function createIsland(p: Place, model: Model = modelIsland(p)): Island {
 
   const { stamps } = model, skin = soil && ((soil.material as THREE.Material).userData.decal as { value: THREE.Texture }), bare = skin?.value
   let painted: THREE.Texture | null = null
-  const life = createLife(p, shape, r)
-  group.add(life.group)
+  const life = far ? null : createLife(p, shape, r)
+  if (life) group.add(life.group)
   orient(group, p.lon, p.lat, sky ? SKY : p.id === 'gyojin' ? SEABED : 0)
   group.scale.setScalar(r)
-  return { group, update: life.update, detail(d) {
+  return { group, far, update: life?.update ?? (() => {}), dispose() {
+    painted?.dispose(); if (soil) (soil.material as THREE.Material).dispose()
+    for (const g of [fine, middle, coarse, ...swaps.flatMap(([, a, b]) => [a, b])]) g?.dispose()
+    // Les formes communes (arbres, oiseaux) repartiront toutes seules vers la carte graphique si une autre île s'en sert
+    group.traverse((o) => { if ('geometry' in o) (o.geometry as THREE.BufferGeometry).dispose(); if (o instanceof THREE.InstancedMesh) o.dispose() })
+  }, detail(d) {
     // Sur téléphone, seules les îles proches gardent leur sol détaillé, et un seul se peint à la fois
-    if (skin && !painted && d < (PHONE ? 4.6 : 7) && (!PHONE || performance.now() - lastPaint > 150)) { skin.value = painted = paintDecal(p, layoutOf(p, shape, unit), stamps, !PHONE && p.size > 1.5 ? 2048 : 1024); lastPaint = performance.now() }
+    if (skin && !far && !painted && d < (PHONE ? 4.6 : 7) && (!PHONE || performance.now() - lastPaint > 150)) { skin.value = painted = paintDecal(p, layoutOf(p, shape, unit), stamps, !PHONE && p.size > 1.5 ? 2048 : 1024); lastPaint = performance.now() }
     else if (PHONE && painted && d > 7) { skin!.value = bare!; painted.dispose(); painted = null }
-    life.group.visible = d < 9; near.visible = d < 11; if (soil) soil.geometry = d < 6.5 ? fine! : d < 11 ? middle! : coarse!
+    if (life) life.group.visible = d < 9; near.visible = d < 11; if (soil) soil.geometry = d < 6.5 ? fine! : d < 11 ? middle! : coarse!
     for (const [m, full, plain] of swaps) m.geometry = d < 11 ? full : plain
     for (const [m, full, plain] of woods) m.geometry = d < 5.2 ? full : plain } }
 }

@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { NOISE_GLSL, paintMaterial, nightFall, waterClock } from './materials.ts'
+import { NOISE_GLSL, noiseMap, paintMaterial, nightFall, waterClock } from './materials.ts'
 import { DEG, R, clamp, lerp, smooth, toVec } from './math.ts'
 import { Sculpt } from './sculpt.ts'
 
@@ -66,7 +66,7 @@ function water(lon: number, lat: number) {
 }
 
 const riverMaterial = new THREE.ShaderMaterial({
-  transparent: true, uniforms: { uTime: waterClock, uNight: nightFall },
+  transparent: true, uniforms: { ...noiseMap, uTime: waterClock, uNight: nightFall },
   vertexShader: 'attribute vec4 aFlow; attribute vec3 aMix; varying vec4 vFlow; varying vec3 vMix, vP; void main(){ vFlow=aFlow; vMix=aMix; vP=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
   fragmentShader: /* glsl */ `
 uniform float uTime, uNight; varying vec4 vFlow; varying vec3 vMix, vP; ${NOISE_GLSL}

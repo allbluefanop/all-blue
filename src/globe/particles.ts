@@ -1,5 +1,6 @@
 import * as THREE from 'three'
-import { NOISE_GLSL } from './materials.ts'
+import { NOISE_GLSL, noiseMap } from './materials.ts'
+import { PHONE } from './memory.ts'
 
 type V3 = [number, number, number]
 export interface Plume {
@@ -37,7 +38,7 @@ export function plume(o: Plume, rand: () => number, clock: { value: number }): T
   const m = new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, blending: o.glow ? THREE.AdditiveBlending : THREE.NormalBlending,
     uniforms: {
-      uTime: clock, uMove: { value: new THREE.Vector3(...o.move) }, uSpread: { value: o.spread ?? 0.05 }, uLife: { value: o.life }, uFall: { value: o.fall ?? 0 }, uBurst: { value: o.burst ?? 1 },
+      ...noiseMap, uTime: clock, uMove: { value: new THREE.Vector3(...o.move) }, uSpread: { value: o.spread ?? 0.05 }, uLife: { value: o.life }, uFall: { value: o.fall ?? 0 }, uBurst: { value: o.burst ?? 1 },
       uSize: { value: new THREE.Vector2(...o.size) }, uA: { value: new THREE.Color(o.color[0]) }, uB: { value: new THREE.Color(o.color[1]) }, uAlpha: { value: o.alpha ?? 0.8 }, uShape: { value: SHAPES[o.shape ?? 'puff'] },
     },
     vertexShader: /* glsl */ `
@@ -49,7 +50,7 @@ void main(){
   vec4 q=modelViewMatrix*vec4(p,1.); float k=length(modelMatrix[0].xyz);
   gl_Position=projectionMatrix*q; gl_PointSize=t>1.?0.:mix(uSize.x,uSize.y,t)*(.7+.6*aSeed.z)*k*projectionMatrix[1][1]*HEIGHT/-q.z*.5;
 }`.replace('HEIGHT', 'float(VIEW_H)'),
-    defines: { VIEW_H: Math.round(innerHeight * Math.min(devicePixelRatio, 2)) },
+    defines: { VIEW_H: Math.round(innerHeight * (PHONE ? 1.2 : Math.min(devicePixelRatio, 2))) },
     fragmentShader: /* glsl */ `
 uniform vec3 uA,uB; uniform float uAlpha,uTime; uniform int uShape; varying float vT, vS; ${NOISE_GLSL}
 void main(){

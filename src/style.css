@@ -635,3 +635,6 @@ details.legal { margin-top: 12px; } .legal summary { cursor: pointer; font-weigh
 }
 .errata { max-width: 1180px; margin: 0 auto 22px; padding: 12px 18px; background: var(--paper-2); border-left: 8px solid var(--straw); font-size: .96rem; }
 .report { margin-top: 26px; padding-top: 14px; border-top: 1px solid #140f1f2e; } .report button { padding: 8px 0; font-size: .92rem; font-weight: 700; color: var(--soft); text-decoration: underline; text-underline-offset: 3px; } .report button:hover { color: var(--ink); }
+
+/* ── Téléphones : pas d'animation qui oblige à tout repeindre à chaque image ── */
+@media (pointer: coarse) { .logo span::after, .king img { animation: none; } }

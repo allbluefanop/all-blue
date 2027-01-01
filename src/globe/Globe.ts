@@ -12,7 +12,7 @@ import { createPlanet } from './planet.ts'
 import { createFleet } from './ships.ts'
 import { createWeather, daylight } from './weather.ts'
 import { createSeaNames } from './seanames.ts'
-import type { Model } from './model.ts'
+import { modelIsland, type Grade, type Model } from './model.ts'
 import { HOLY } from './holyland.ts'
 import { createIsland, eveGlow, createIslets, createLands, createRedLine, type Island } from './terrain.ts'
 import { placeAltitude } from './model.ts'
@@ -66,6 +66,8 @@ interface Trip { crew: string; i: number; sailing: boolean; t: number }
 const CANNONS: Record<string, number> = { ohara: 397, enies: 430, marineford: 552 }
 
 /** Le globe complet. React ne lui parle que par `set()` et reçoit des évènements en retour. */
+/** Netteté la plus haute en réglage automatique. */
+const CRISP = PHONE ? 1.5 : 2
 /** Navire d'emprunt de Luffy, jusqu'à son retour à Sabaody où le Sunny l'attend. */
 const borrowed = (w: Where) => w.step.by?.ship ?? (w.step.place === 'sabaody' ? w.leg?.from.by?.ship : undefined)
 
@@ -103,7 +105,7 @@ export class Globe {
   /** Ouverture de la mer au-dessus de l'Île des Hommes-Poissons : 0 fermée, 1 ouverte. */
   private sea = 0
   /** Netteté du rendu, baissée quand la carte graphique ne suit pas. */
-  private ratio = Math.min(devicePixelRatio, PHONE ? 1.5 : 2)
+  private ratio = Math.min(devicePixelRatio, PHONE ? 1 : 2)
   private pace = { time: 0, frames: 0, calm: 0, mode: 'auto' as Quality }
   private covered = 0
   private hole = toVec(HOLE.lon, HOLE.lat).normalize()
@@ -112,7 +114,7 @@ export class Globe {
     this.renderer = new THREE.WebGLRenderer({ antialias: true })
     this.renderer.setPixelRatio(this.ratio)
     this.renderer.setClearColor('#050817')
-    this.renderer.shadowMap.enabled = true
+    this.renderer.shadowMap.enabled = !PHONE // trop coûteuses pour un téléphone : des ombres peintes au sol les remplacent
     this.renderer.shadowMap.type = THREE.PCFShadowMap
     root.append(this.renderer.domElement)
     // Carte graphique reprise par le système (téléphone en veille, mémoire pleine) : on repart proprement, sauf si cela se répète
@@ -155,8 +157,8 @@ export class Globe {
     }
     this.sunny.group.visible = false
     this.scene.add(this.sunny.group)
-    this.sun.castShadow = true
-    this.sun.shadow.mapSize.setScalar(PHONE ? 1024 : 2048)
+    this.sun.castShadow = !PHONE
+    this.sun.shadow.mapSize.setScalar(2048)
     this.sun.shadow.bias = -0.0006
     this.sun.shadow.normalBias = 0.014
     for (const crew of CREWS) {
@@ -170,7 +172,8 @@ export class Globe {
     }
 
     this.decorMason.onmessage = (e: MessageEvent<Decor>) => void this.settle(e.data)
-    this.decorMason.onerror = () => void import('./decor.ts').then((m) => this.settle(m.modelDecor())) // arrière-plan indisponible : on calcule sur place
+    this.decorMason.postMessage(PHONE)
+    this.decorMason.onerror = () => void import('./decor.ts').then((m) => this.settle(m.modelDecor(PHONE))) // arrière-plan indisponible : on calcule sur place
 
     this.ro = new ResizeObserver(() => this.resize())
     this.ro.observe(root)
@@ -261,7 +264,8 @@ export class Globe {
     this.raf = requestAnimationFrame(this.frame)
     // Écran à 120 Hz ou plus : une image sur deux suffit et la carte graphique respire
     const eco = this.state?.quality === 'light'
-    if (now - this.last < (eco ? 30 : 9.5)) return
+    // Un téléphone garde ses forces pour préparer les îles tant que l'accueil couvre le globe
+    if (now - this.last < (eco ? 30 : PHONE ? (this.state?.waiting ? 45 : 15) : 9.5)) return
     const gap = now - this.last, dt = clamp(gap / 1000, 0, 0.05)
     this.last = now
     const s = this.state
@@ -282,6 +286,7 @@ export class Globe {
     this.islets.detail(alt * far)
     this.buildNext()
     this.warmUp()
+    if (PHONE) this.closeUp()
     this.sea = 0
     for (const m of this.markers) if (m.island && m.built && m.shown) {
       const d = cam.position.distanceTo(m.pos), tall = R + 1.4 + (m.place.size ?? 0) * 0.3
@@ -304,8 +309,7 @@ export class Globe {
     this.sun.target.position.copy(spot)
     this.sun.position.copy(spot).addScaledVector(light, 12)
     // De loin, les ombres s'arrêtent sans changer d'effet : couper `castShadow` ferait tout recompiler
-    this.sun.shadow.autoUpdate = alt < 9 && !eco && !PHONE
-    if (PHONE && alt < 9 && !eco && ++this.tick % 3 === 0) this.sun.shadow.needsUpdate = true // une image sur trois suffit
+    this.sun.shadow.autoUpdate = alt < 9 && !eco
     this.sun.shadow.intensity = alt < 9 && !eco ? 1 : 0
     if (sc.right !== span) { sc.left = sc.bottom = -span; sc.right = sc.top = span; sc.near = 1; sc.far = 24; sc.updateProjectionMatrix() }
     this.planet.update(now / 1000, light, alt, night)
@@ -320,16 +324,16 @@ export class Globe {
     const p = this.pace
     if (p.mode !== this.state!.quality) { // nouveau réglage : on repart de la meilleure netteté permise
       p.mode = this.state!.quality; p.time = p.frames = p.calm = 0
-      this.ratio = Math.min(devicePixelRatio, p.mode === 'light' ? 1 : 2); this.renderer.setPixelRatio(this.ratio)
+      this.ratio = Math.min(devicePixelRatio, p.mode === 'light' ? 1 : p.mode === 'auto' ? CRISP : 2); this.renderer.setPixelRatio(this.ratio)
       return
     }
-    if (gap > 400 || this.markers.some((m) => m.shown && !m.built)) { p.time = p.frames = 0; return }
+    if (gap > (PHONE ? 2000 : 400) || this.state!.waiting || (!PHONE && this.markers.some((m) => m.shown && !m.built))) { p.time = p.frames = 0; return }
     p.time += gap; p.frames++
     if (p.time < 1200) return
-    const mean = p.time / p.frames, mode = this.state!.quality, light = mode === 'light', best = Math.min(devicePixelRatio, light ? 1 : 2)
+    const mean = p.time / p.frames, mode = this.state!.quality, light = mode === 'light', best = Math.min(devicePixelRatio, light ? 1 : mode === 'auto' ? CRISP : 2)
     p.calm = mean < (light ? 36 : 18) ? p.calm + 1 : 0
     p.time = p.frames = 0
-    const next = mode === 'high' || this.ratio > best ? best : mean > (light ? 46 : 28) ? Math.max(light ? 0.6 : 0.7, this.ratio * 0.85) : p.calm > 8 ? Math.min(best, this.ratio * 1.12) : this.ratio
+    const next = mode === 'high' || this.ratio > best ? best : mean > (light ? 46 : 28) ? Math.max(light || PHONE ? 0.6 : 0.7, this.ratio * 0.85) : p.calm > 8 ? Math.min(best, this.ratio * 1.12) : this.ratio
     if (next === this.ratio) return
     this.ratio = next; p.calm = 0
     this.renderer.setPixelRatio(next)
@@ -341,7 +345,6 @@ export class Globe {
   private idle: (Worker | null | undefined)[] = Array.from({ length: this.crewSize })
   private masons = new Set<Worker>()
   private hire() { const w = new Worker(new URL('./mason.ts', import.meta.url), { type: 'module' }); this.masons.add(w); return w }
-  private tick = 0
   private ready: Marker[] = []
   private load = -1
   /** Distribue les îles à calculer, les plus proches d'abord. La page n'est jamais figée. */
@@ -349,25 +352,67 @@ export class Globe {
     const s = this.state
     if (!s || !this.idle.length) return
     const at = toVec(this.camera.lon, this.camera.lat), far = (m: Marker) => (m.shown ? 0 : 1e6) + m.pos.distanceToSquared(at)
-    const list = this.markers.filter((m) => !m.asked && (m.shown || s.waiting)).sort((a, b) => far(a) - far(b))
+    const list = this.markers.filter((m) => !m.asked && (m.shown || (s.waiting && !PHONE))).sort((a, b) => far(a) - far(b))
     // Plus rien à construire : les maçons partent et rendent leur mémoire
     if (!list.length && this.masons.size && this.idle.length === this.crewSize) { this.masons.forEach((w) => w.terminate()); this.masons.clear(); this.idle = this.idle.map((w) => (w ? undefined : w)) }
+    const grade: Grade = PHONE ? 'far' : 'full'
     for (const m of list.slice(0, this.idle.length)) {
       const slot = this.idle.pop(), mason = slot === undefined ? this.hire() : slot
       m.asked = true
       const show = (model?: Model) => {
         if (this.gone) return
-        const island = createIsland(m.place, model)
-        island.update(0, this.state!.limit) // crée les scènes animées, pour préparer aussi leurs effets
-        island.group.visible = false
         this.idle.push(model ? mason : null)
-        void this.renderer.compileAsync(island.group, this.camera.cam, this.scene).then(() => { if (this.gone) return; m.island = island; this.ready.push(m) })
+        void this.stage(m, grade, model).then((island) => { if (this.gone) return; m.island = island; this.ready.push(m) })
       }
       if (!mason) { show(); continue }
       mason.onmessage = (e: MessageEvent<Model>) => show(e.data)
       mason.onerror = () => show() // arrière-plan indisponible : on calcule sur place
-      mason.postMessage(m.place)
+      mason.postMessage([m.place, grade])
     }
+  }
+
+  /** Met une île en scène, cachée, et prépare ses effets. */
+  private async stage(m: Marker, grade: Grade, model: Model = modelIsland(m.place, grade)) {
+    const island = createIsland(m.place, model, grade === 'far')
+    island.update(0, this.state!.limit) // crée les scènes animées, pour préparer aussi leurs effets
+    island.group.visible = false
+    await this.renderer.compileAsync(island.group, this.camera.cam, this.scene)
+    return island
+  }
+
+  /** Téléphones : îles détaillées du moment, avec la version simple qui les remplacera. */
+  private close: { m: Marker; plain: Island }[] = []
+  private fetching = false
+  /** Téléphones : seules les îles toutes proches sont détaillées, quatre au plus ; les autres rendent leur mémoire. */
+  private closeUp() {
+    const cam = this.camera.cam.position, away = (m: Marker) => cam.distanceTo(m.pos)
+    for (const c of this.close) if (away(c.m) > 8 || !c.m.shown) this.simplify(c)
+    if (this.fetching || this.state!.waiting || !this.idle.length) return
+    const m = this.markers.filter((x) => x.built && x.shown && x.island?.far && away(x) < 5.2).sort((a, b) => away(a) - away(b))[0]
+    if (!m) return
+    const last = this.close.toSorted((a, b) => away(b.m) - away(a.m))[0]
+    if (this.close.length >= 4) { if (away(last.m) < away(m) + 0.6) return; this.simplify(last) }
+    this.fetching = true
+    const slot = this.idle.pop(), mason = slot === undefined ? this.hire() : slot
+    const show = (model?: Model) => {
+      if (this.gone) return
+      this.idle.push(model ? mason : null)
+      void this.stage(m, 'phone', model).then((island) => {
+        this.fetching = false
+        if (this.gone) return
+        const plain = m.island!
+        plain.group.visible = false; m.island = island; this.scene.add(island.group); this.close.push({ m, plain })
+      })
+    }
+    if (!mason) return show()
+    mason.onmessage = (e: MessageEvent<Model>) => show(e.data)
+    mason.onerror = () => show()
+    mason.postMessage([m.place, 'phone'])
+  }
+  private simplify(c: { m: Marker; plain: Island }) {
+    const { m, plain } = c, old = m.island!
+    this.close = this.close.filter((x) => x !== c)
+    this.scene.remove(old.group); old.dispose(); m.island = plain
   }
 
   /** Red Line et les îlots n'ont besoin d'être envoyés qu'une fois. */
@@ -375,8 +420,11 @@ export class Globe {
   /** Dessine une fois les îles prêtes dans un coin de l'image, aussitôt recouvert : la carte graphique les reçoit maintenant, pas en plein survol. */
   private warmUp() {
     if (!this.settled) return
+    // Un téléphone reçoit une île par image, sans tout redessiner : sa carte graphique n'a pas la force de faire plus
+    const calm = PHONE ? this.ready.shift() : undefined
+    if (calm) { this.scene.add(calm.island!.group); calm.island!.update(0, this.state!.limit); calm.built = true }
     const s = this.state!, start = performance.now(), { w, h } = this.size
-    while (this.ready.length && performance.now() - start < (s.waiting ? 45 : 1)) {
+    while (!PHONE && this.ready.length && performance.now() - start < (s.waiting ? 45 : 1)) {
       const m = this.ready.shift()!, { group, detail, update } = m.island!, culled: THREE.Object3D[] = [], hidden: THREE.Object3D[] = []
       this.markers.forEach((q) => { if (q.island) q.island.group.visible = false })
       this.scene.add(group); group.visible = true; update(0, s.limit)
@@ -384,14 +432,14 @@ export class Globe {
       this.sun.shadow.needsUpdate = true
       this.renderer.setViewport(0, 0, 8, 8)
       // Une passe par niveau de finesse : aucun maillage ne partira en plein vol
-      for (const d of [20, 8, PHONE ? 5 : 4]) { detail(d); const decor = this.fresh ? d : 20; this.redLine.detail(decor, 0, decor); this.islets.detail(decor); group.traverse((o) => { if (!o.visible) { o.visible = true; hidden.push(o) } }); this.renderer.render(this.scene, this.camera.cam) }
+      for (const d of [20, 8, 4]) { detail(d); const decor = this.fresh ? d : 20; this.redLine.detail(decor, 0, decor); this.islets.detail(decor); group.traverse((o) => { if (!o.visible) { o.visible = true; hidden.push(o) } }); this.renderer.render(this.scene, this.camera.cam) }
       this.renderer.setViewport(0, 0, w, h)
       culled.forEach((o) => { o.frustumCulled = true }); hidden.forEach((o) => { o.visible = false })
       this.fresh = false
       group.visible = false
       m.built = true
     }
-    const known = this.markers.filter((m) => m.shown), load = known.filter((m) => m.built).length / Math.max(1, known.length)
+    const known = this.markers.filter((m) => m.shown), load = Math.min(1, known.filter((m) => m.built).length / Math.max(1, PHONE ? Math.min(10, known.length) : known.length)) // sur téléphone, les dix plus proches suffisent pour entrer
     if (load !== this.load) { this.load = load; this.ev.onLoad(load) }
   }
 
