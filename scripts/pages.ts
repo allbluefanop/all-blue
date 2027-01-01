@@ -77,7 +77,7 @@ export function pages(site: string): { file: string; html: string }[] {
 <meta name="description" content="${esc(cut(desc))}"><link rel="canonical" href="${at(here)}">
 ${langs.map((x) => `<link rel="alternate" hreflang="${x}" href="${at(path(x))}">`).join('')}<link rel="alternate" hreflang="x-default" href="${at(path('en'))}">
 <meta property="og:type" content="article"><meta property="og:site_name" content="ALL BLUE"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(cut(desc))}"><meta property="og:url" content="${at(here)}"><meta property="og:image" content="${at(`images/${o.img ?? 'apercu.jpg'}`)}">
-<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script><style>${CSS}</style></head>
+<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script><style>${CSS}</style>${COUNT}</head>
 <body><header><a href="${up}">ALL BLUE</a>${(['place', 'people', 'battle'] as const).map((k) => `<a href="${up}${dir(l, k)}">${w.plural[k]}</a>`).join('')}${langs.filter((x) => x !== l).map((x) => `<a href="${up}${path(x)}" hreflang="${x}" lang="${x}">${LANGS[x]}</a>`).join('')}</header>
 <main>${body.replaceAll('{up}', up)}</main><footer>${esc(w.about)} <a href="${up}#livre/contact">Contact</a> · <a href="${up}#livre/legal">${{ fr: 'Mentions légales', en: 'Legal notice', es: 'Aviso legal' }[l]}</a></footer></body></html>
 ` })
@@ -103,6 +103,9 @@ ${s.parts.map((p) => `<details data-nosnippet><summary>${w.chapter} ${p.ch}</sum
 }
 
 /** Accueil : ce que Google lit de la page du globe. */
+/** Même compteur que `src/visits.ts`, pour les pages sans globe. */
+const COUNT = SITE.stats ? `<script>(function(){var n=navigator,o;try{o=localStorage.getItem('op-globe-sans-compteur')}catch(e){}if(o||n.webdriver||n.globalPrivacyControl||n.doNotTrack==='1'||location.href.indexOf('${SITE.home}'))return;n.sendBeacon&&n.sendBeacon('https://${SITE.stats}.goatcounter.com/count?'+new URLSearchParams({p:location.pathname,r:document.referrer,s:screen.width,q:location.search,rnd:Math.random().toString(36).slice(2,7)}))})()</script>` : ''
+
 export const homeHead = (site: string) => `<link rel="canonical" href="${site}" /><meta property="og:url" content="${site}" />${SITE.google ? `<meta name="google-site-verification" content="${esc(SITE.google)}" />` : ''}<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebSite', name: 'ALL BLUE', url: site, inLanguage: Object.keys(LANGS), description: WORDS.fr.intro })}</script>`
 export const homeBody = () => `<div class="avant"><h1>ALL BLUE : la carte du monde de One Piece en 3D</h1><p>${WORDS.fr.intro}</p><p>${(['place', 'people', 'battle'] as const).map((k) => `<a href="./${WORDS.fr.dirs[k]}/">${WORDS.fr.plural[k]}</a>`).join(' · ')} · <a href="./en/" lang="en">English</a> · <a href="./es/" lang="es">Español</a></p></div>`
 export const sitemap = (site: string, list: { file: string }[]) => `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['', ...list.map((p) => p.file.replace(/index\.html$/, ''))].map((p) => `<url><loc>${site}${p}</loc></url>`).join('\n')}\n</urlset>\n`

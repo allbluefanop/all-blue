@@ -30,6 +30,7 @@ import { knownSteps } from '../globe/timeline.ts'
 import { Timeline } from './Timeline.tsx'
 import { Scattered } from './Scattered.tsx'
 import { SPLIT, straysAt } from '../data/scatter.ts'
+import { countVisit } from '../visits.ts'
 import { labelOf, limitOf, loadProgress, saveProgress, type Progress } from './progress.ts'
 
 type Menu = 'crews' | 'bounties' | 'codex' | 'layers' | 'ambience' | null
@@ -215,6 +216,8 @@ export function App() {
     document.title = title ? `${title} · ALL BLUE` : t('ALL BLUE : la carte du monde de One Piece en 3D')
   }, [ready, want, hash, limit])
 
+  // Le compteur de visites ne reçoit que l'adresse de la page ouverte
+  useEffect(() => { if (ready && !want && hash) countVisit(`/${hash.slice(1)}`) }, [ready, want, hash])
   // Le carnet retient les pages réellement ouvertes, et les escales atteintes en voyage
   const landed = phase && !phase.sailing ? phase.step.place : undefined
   useEffect(() => { if (ready && !want && hash) { if (selected) note('places', selected); else if (spot?.id && spot.tab !== 'compare') note('pages', `${spot.tab}/${spot.id}`) } }, [ready, want, hash])

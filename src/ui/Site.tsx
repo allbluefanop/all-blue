@@ -1,3 +1,4 @@
+import { NO_COUNT, counted, refusedByBrowser, setCounted } from '../visits.ts'
 import { useEffect, useRef, useState } from 'react'
 import { SOUND_CREDITS } from '../data/credits.ts'
 import { SITE } from '../data/site.ts'
@@ -84,16 +85,20 @@ export function LegalPage({ onTab }: { onTab(tab: Tab): void }) {
 
 /** Tout ce que le site écrit commence par ce mot. */
 const OURS = 'op-globe'
-const forgetAll = () => { for (const box of [localStorage, sessionStorage]) for (const k of Object.keys(box)) if (k.startsWith(OURS)) box.removeItem(k); location.hash = ''; location.reload() }
+const forgetAll = () => { for (const box of [localStorage, sessionStorage]) for (const k of Object.keys(box)) if (k.startsWith(OURS) && k !== NO_COUNT) box.removeItem(k); location.hash = ''; location.reload() }
 
 export function PrivacyPage() {
-  const [sure, setSure] = useState(false)
+  const [sure, setSure] = useState(false), [on, setOn] = useState(counted)
   return <div className="page notebook site">
     <h3 className="huge">{t('Vie privée')}</h3>
-    <p className="lead">{t("Pas de compte, pas de publicité, pas de mesure d'audience. Ce que tu fais ici reste chez toi.")}</p>
+    <p className="lead">{t("Pas de compte, pas de publicité. Les visites sont comptées, sans chercher à savoir qui tu es.")}</p>
     <section><header><h4>{t('Ce qui est gardé dans ton navigateur')}</h4></header>
       <p>{t("Ta progression, ta langue, tes réglages de son et d'image, et ton carnet (pages ouvertes, exploits, scores au quiz). Ces informations servent seulement à faire marcher le site. Elles ne sont envoyées à personne et restent sur ton appareil jusqu'à ce que tu les effaces.")}</p>
       {sure ? <p><b>{t('Tout effacer ? Progression, carnet et réglages seront perdus.')}</b> <button className="quiet" onClick={forgetAll}>{t('Oui, tout effacer')}</button> <button className="quiet" onClick={() => setSure(false)}>{t('Garder')}</button></p> : <button className="quiet" onClick={() => setSure(true)}>{t('Effacer tout ce que le site a gardé')}</button>}</section>
+    <section><header><h4>{t('Le compteur de visites')}</h4></header>
+      <p>{t("Le site utilise GoatCounter pour savoir combien de personnes viennent et quelles pages plaisent. Il reçoit la page ouverte, le site d'où tu viens, ton pays, ta langue, ton navigateur, ton système et la largeur de ton écran. Il ne dépose aucun cookie et n'enregistre pas ton adresse IP : elle reste huit heures au plus en mémoire, pour ne pas te compter deux fois. Les données sont en Finlande et en Allemagne, et ne sont ni vendues ni partagées.")} <Out href="https://www.goatcounter.com/help/privacy">{t('Confidentialité de GoatCounter')}</Out></p>
+      {refusedByBrowser() ? <p><b>{t('Ton navigateur demande à ne pas être suivi : tes visites ne sont pas comptées.')}</b></p>
+        : <p>{on ? t('Tes visites sont comptées.') : t('Tes visites ne sont plus comptées sur cet appareil.')} <button className="quiet" onClick={() => { setCounted(!on); setOn(!on) }}>{on ? t('Ne plus compter mes visites') : t('Compter de nouveau mes visites')}</button></p>}</section>
     <section><header><h4>{t("Quand un autre service entre en jeu")}</h4></header>
       <dl>
         <dt>{t('Musiques')}</dt><dd>{t("Les extraits et les pochettes viennent directement d'Apple. Quand ils se chargent, Apple reçoit ton adresse IP, comme pour n'importe quelle page. En voyage, la musique se coupe dans les réglages.")} <Out href={`https://www.apple.com/${lang === 'en' ? '' : `${lang}/`}legal/privacy/`}>{t("Confidentialité d'Apple")}</Out></dd>

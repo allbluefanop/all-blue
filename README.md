@@ -81,6 +81,8 @@ Un personnage qui change de titre au fil de l'histoire a un `role` de départ et
 
 Positions des îles : recoupées avec la [carte du monde de The Library of Ohara](https://thelibraryofohara.com/one-piece-world-map/), un travail de fans. Les grandes terres sans nom (`src/globe/lands.ts`) et le découpage des côtes de Red Line (`src/globe/redcoast.ts`) sont un décor inventé pour ce site.
 
+Visites : comptées par [GoatCounter](https://www.goatcounter.com), sans cookie ni script extérieur (`src/visits.ts`). Le nom du compte est `stats` dans `src/data/site.ts` ; le vider arrête le compteur.
+
 ## Langues
 
 Le français est la source : on écrit en français dans les données, ou avec `t('…')` dans l'interface. Un texte modifié est à retraduire ; `npm run check` et le build refusent un oubli.
