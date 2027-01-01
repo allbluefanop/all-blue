@@ -10,21 +10,13 @@ import { DEG, R, clamp, rng } from './math.ts'
 import { isletShape, type IsletModel, type LandModel, type RedLineModel } from './decor.ts'
 import { LANDS, flatten, landShape } from './lands.ts'
 import { createHolyLand } from './holyland.ts'
-import { SEABED, SKY, frameOf, modelIsland, orient, placeAltitude, type Model, type Raw } from './model.ts'
+import { SEABED, SKY, frameOf, modelIsland, orient, placeAltitude, type Index, type Model, type Raw } from './model.ts'
+import { PHONE, solid, thin } from './memory.ts'
 import { riverMaterial } from './water.ts'
 
 export interface Island { group: THREE.Group; detail(distance: number): void; update(time: number, limit: number): void }
 
-const solid = (m: Raw, index = m.index) => {
-  const g = new THREE.BufferGeometry()
-  for (const [k, a] of Object.entries(m.at)) g.setAttribute(k, new THREE.BufferAttribute(a.array, a.size, a.norm))
-  if (index) g.setIndex(new THREE.BufferAttribute(index, 1))
-  return g
-}
-
-/** Les mêmes sommets avec moins de triangles. */
-const thin = (g: THREE.BufferGeometry, index: Uint32Array) => { const o = new THREE.BufferGeometry(); for (const k of Object.keys(g.attributes)) o.setAttribute(k, g.getAttribute(k)); return o.setIndex(new THREE.BufferAttribute(index, 1)) }
-
+let lastPaint = 0
 /** Met en scène une île déjà calculée. */
 export function createIsland(p: Place, model: Model = modelIsland(p)): Island {
   const group = new THREE.Group(), { r, sky, shape, unit } = frameOf(p), rand = rng(p.id + ' bulles')
@@ -36,7 +28,7 @@ export function createIsland(p: Place, model: Model = modelIsland(p)): Island {
   if (model.water) mesh(solid(model.water), riverMaterial).castShadow = false
   /** Maillages à deux finesses : [objet, de près, de loin]. */
   const swaps: [THREE.Mesh, THREE.BufferGeometry, THREE.BufferGeometry][] = []
-  const both = (m: Raw, index: Uint32Array, mat: THREE.Material) => {
+  const both = (m: Raw, index: Index, mat: THREE.Material) => {
     const full = solid(m), plain = thin(full, index)
     swaps.push([mesh(plain, mat), full, plain])
   }
@@ -59,13 +51,16 @@ export function createIsland(p: Place, model: Model = modelIsland(p)): Island {
   if (p.id === 'weatheria') { const b = mesh(new THREE.SphereGeometry(0.72, 64, 40), bubbleMaterial); b.castShadow = false; b.position.y = -0.78 } // la grande bulle qui la porte
   if (p.id === 'sabaody') for (let i = 0; i < 46; i++) { const b = mesh(new THREE.SphereGeometry(0.018 + rand() * 0.035, 16, 12), bubbleMaterial, near); b.castShadow = false; b.position.set((rand() - 0.5) * 1.5, 0.1 + rand() * 0.9, (rand() - 0.5) * 1.5) }
 
-  let painted = false
+  const { stamps } = model, skin = soil && ((soil.material as THREE.Material).userData.decal as { value: THREE.Texture }), bare = skin?.value
+  let painted: THREE.Texture | null = null
   const life = createLife(p, shape, r)
   group.add(life.group)
   orient(group, p.lon, p.lat, sky ? SKY : p.id === 'gyojin' ? SEABED : 0)
   group.scale.setScalar(r)
   return { group, update: life.update, detail(d) {
-    if (soil && d < 7 && !painted) { painted = true; (soil.material as THREE.Material).userData.decal.value = paintDecal(p, layoutOf(p, shape, unit), model.stamps, matchMedia('(pointer: coarse)').matches ? 1024 : p.size > 1.5 ? 2048 : 1024) }
+    // Sur téléphone, seules les îles proches gardent leur sol détaillé, et un seul se peint à la fois
+    if (skin && !painted && d < (PHONE ? 4.6 : 7) && (!PHONE || performance.now() - lastPaint > 150)) { skin.value = painted = paintDecal(p, layoutOf(p, shape, unit), stamps, !PHONE && p.size > 1.5 ? 2048 : 1024); lastPaint = performance.now() }
+    else if (PHONE && painted && d > 7) { skin!.value = bare!; painted.dispose(); painted = null }
     life.group.visible = d < 9; near.visible = d < 11; if (soil) soil.geometry = d < 6.5 ? fine! : d < 11 ? middle! : coarse!
     for (const [m, full, plain] of swaps) m.geometry = d < 11 ? full : plain
     for (const [m, full, plain] of woods) m.geometry = d < 5.2 ? full : plain } }
@@ -77,7 +72,7 @@ export interface Layered { group: THREE.Object3D; detail(alt: number, away?: num
 /** Îlots anonymes qui peuplent les mers, sans rapport avec un lieu de l'histoire. */
 export function createIslets(): Layered & { fill(m: IsletModel[]): void } {
   const g = new THREE.Group(), swaps: [THREE.InstancedMesh, THREE.BufferGeometry, THREE.BufferGeometry][] = []
-  return { group: g, detail(alt) { for (const [m, fine, coarse] of swaps) m.geometry = alt < 10 ? fine : coarse }, fill(models) {
+  return { group: g, detail(alt) { for (const [m, fine, coarse] of swaps) m.geometry = alt < (PHONE ? 2 : 10) ? fine : coarse }, fill(models) {
     models.forEach(({ soil, coarse, matrix }, i) => {
       if (!matrix.length) return
       const geo = solid(soil), m = new THREE.InstancedMesh(geo, terrainMaterial(isletShape(i).look, 0.7), matrix.length / 16)

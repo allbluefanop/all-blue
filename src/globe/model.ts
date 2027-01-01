@@ -6,6 +6,7 @@ import { bluffs, busy, layoutOf, terraces } from './layout.ts'
 import { buildLandmarks, floraOf, paved } from './landmarks.ts'
 import { DEG, R, clamp, fbm, rng, toVec } from './math.ts'
 import { lite } from './lite.ts'
+import { slim, weld } from './weld.ts'
 import { Sculpt } from './sculpt.ts'
 import { shapeOf, type Shape } from './shapes.ts'
 
@@ -66,12 +67,14 @@ export function ground(shape: Shape, rings: number, segs: number, bend: number) 
     const mean = k ? (at(i - 3, j) + at(i + 3, j) + at(i, j - w) + at(i, j + w) + at(i - 6, j) + at(i, j - 2 * w) + at(i, j + 2 * w)) / 7 : h
     hs.push(h, 1 - n.getY(k), clamp((mean - Math.max(0, h)) * 13, 0, 0.85))
   })
-  g.setAttribute('aPaint', new THREE.Float32BufferAttribute(paint, 4))
   g.setAttribute('aHS', new THREE.Float32BufferAttribute(hs, 3))
+  // Peinture et normales sur 16 bits : moitié moins de mémoire, sans différence visible
+  g.setAttribute('aPaint', new THREE.BufferAttribute(Uint16Array.from(paint, (v) => Math.round(clamp(v, 0, 1) * 65535)), 4, true))
+  g.setAttribute('normal', new THREE.BufferAttribute(Int16Array.from(n.array, (v) => Math.round(v * 32767)), 3, true))
   const coarse = new THREE.BufferGeometry()
   for (const k of ['position', 'normal', 'aPaint', 'aHS']) coarse.setAttribute(k, g.getAttribute(k))
   coarse.setIndex(mesh(3, 3))
-  return { fine: g, coarse, middle: rings % 2 || segs % 2 ? null : Uint32Array.from(mesh(2, 2)) }
+  return { fine: g, coarse, middle: rings % 2 || segs % 2 ? null : slim(Uint32Array.from(mesh(2, 2)), heights.length) }
 }
 
 function shallows(shape: Shape, r: number) {
@@ -89,16 +92,17 @@ function shallows(shape: Shape, r: number) {
   return g
 }
 
+export type Index = Uint32Array | Uint16Array
 /** Géométrie réduite à ses tableaux, pour passer d'un fil d'exécution à l'autre sans copie. */
-export interface Raw { at: Record<string, { array: Float32Array | Int8Array | Uint16Array; size: number; norm: boolean }>; index?: Uint32Array }
+export interface Raw { at: Record<string, { array: Float32Array | Int8Array | Int16Array | Uint16Array; size: number; norm: boolean }>; index?: Index }
 export interface Model {
-  soil?: Raw; coarse?: Uint32Array; /** Sol à mi-distance. */ middle?: Uint32Array; far?: Raw; /** Bâtiments vus de loin : moins de triangles, mêmes sommets. */ plain?: Uint32Array; /** Pareil pour la couronne de nuages. */ haze?: Uint32Array; near?: Raw; water?: Raw; shallow?: Raw; cloud?: Raw
+  soil?: Raw; coarse?: Index; /** Sol à mi-distance. */ middle?: Index; far?: Raw; /** Bâtiments vus de loin : moins de triangles, mêmes sommets. */ plain?: Index; /** Pareil pour la couronne de nuages. */ haze?: Index; near?: Raw; water?: Raw; shallow?: Raw; cloud?: Raw
   trees: { kind: TreeKind; matrix: Float32Array; color: Float32Array; low: boolean }[]
   stamps: Stamp[]
 }
 export const raw = (g: THREE.BufferGeometry): Raw => ({
   at: Object.fromEntries(Object.entries(g.attributes).map(([k, a]) => [k, { array: a.array as Float32Array, size: a.itemSize, norm: a.normalized }])),
-  index: g.index ? Uint32Array.from(g.index.array) : undefined,
+  index: g.index ? slim(Uint32Array.from(g.index.array), g.attributes.position.count) : undefined,
 })
 /** Tous les tableaux d'un modèle : ce que l'arrière-plan cède à la page. */
 export const buffersOf = (m: Model) => [...new Set([m.soil, m.far, m.near, m.water, m.shallow, m.cloud].flatMap((r) => (r ? [...Object.values(r.at).map((a) => a.array.buffer), ...(r.index ? [r.index.buffer] : [])] : [])).concat(m.coarse ? [m.coarse.buffer] : [], m.middle ? [m.middle.buffer] : [], m.plain ? [m.plain.buffer] : [], m.haze ? [m.haze.buffer] : [], m.trees.flatMap((t) => [t.matrix.buffer, t.color.buffer])))] as ArrayBuffer[]
@@ -113,14 +117,14 @@ export function modelIsland(p: Place): Model {
   const { r, sky, shape, unit, floating } = frameOf(p), rand = rng(p.id), bend = sky ? 0 : r / (2 * R), out: Model = { trees: [], stamps: [] }, { trees } = out
   if (!floating) {
     const big = p.size > 1.8 || p.id === 'enies', lod = ground(shape, big ? 120 : 92, big ? 312 : 240, bend)
-    out.soil = raw(lod.fine); out.coarse = Uint32Array.from(lod.coarse.index!.array); out.middle = lod.middle!
+    out.soil = raw(lod.fine); out.coarse = slim(Uint32Array.from(lod.coarse.index!.array), lod.fine.attributes.position.count); out.middle = lod.middle!
   }
   const marks = buildLandmarks(p, floating ? { ...shape, h: () => 0 } : shape, unit, SEA / r), taken = busy(p, layoutOf(p, shape, unit))
   out.stamps = marks.stamps
   if (!sky && p.id !== 'gyojin') { marks.far.bend(bend); marks.near.bend(bend) }
   if (!marks.water.empty) out.water = raw(marks.water.geometry(p.id === 'gyojin' ? 0 : bend))
-  if (!marks.far.empty) { out.far = raw(marks.far.geometry()); out.plain = lite(out.far.at, 0.018 / r, true) }
-  if (!marks.near.empty) out.near = raw(marks.near.geometry())
+  if (!marks.far.empty) { const far = raw(marks.far.geometry()), w = weld(far, lite(far.at, 0.018 / r, true)); out.far = w.soil; out.plain = w.lists[0] }
+  if (!marks.near.empty) out.near = weld(raw(marks.near.geometry())).soil
 
   if (!floating) for (const grove of floraOf(p)) {
     const ground = grove.cover, kinds: TreeKind[] = grove.kind === 'feuillu' ? ['feuillu', 'feuillu', 'haut'] : [grove.kind], spots: [number, number, number, number][] = []
@@ -160,7 +164,7 @@ export function modelIsland(p: Place): Model {
       s.puff('#ffffff', Math.cos(a) * q, -0.07 - rand() * 0.1 - (i < 60 ? 0 : 0.06), Math.sin(a) * q, 0.1 + rand() * 0.11 + (i < 60 ? 0 : 0.08), 0.7, 0.5, 0.86)
       if (i < 60) for (let j = 0; j < 3; j++) { const b = a + (rand() - 0.5) * 0.24, m = q + (rand() - 0.35) * 0.16; s.puff('#ffffff', Math.cos(b) * m, -0.02 - rand() * 0.07, Math.sin(b) * m, 0.045 + rand() * 0.04, 0.75, 0.5, 0.9) }
     }
-    out.cloud = raw(s.geometry()); out.haze = lite(out.cloud.at, 0.03 / r, false)
+    const cloud = raw(s.geometry()), w = weld(cloud, lite(cloud.at, 0.03 / r, false)); out.cloud = w.soil; out.haze = w.lists[0]
   } else if (!floating && p.id !== 'gyojin') out.shallow = raw(shallows(shape, r))
   return out
 }

@@ -1,8 +1,10 @@
 import * as THREE from 'three'
 import { bubbleMaterial, nightFall, paintMaterial, shallowMaterial } from './materials.ts'
 import { lite } from './lite.ts'
+import { solid, thin } from './memory.ts'
+import { weld } from './weld.ts'
 import { DEG, R, clamp, lerp, noise, rng, smooth } from './math.ts'
-import { raw, type Raw } from './model.ts'
+import { raw, type Index, type Raw } from './model.ts'
 import { Sculpt } from './sculpt.ts'
 import { Waters, riverMaterial } from './water.ts'
 
@@ -341,30 +343,23 @@ function bondola(n: number) {
 }
 
 /** Tout ce qui est long à calculer : fait en arrière-plan. */
-export interface HolyModel { base: Raw; plain: Uint32Array; fine: Raw; water: Raw }
+export interface HolyModel { base: Raw; plain: Index; fine: Raw; water: Raw }
 const K = 1 / (2 * (R + TOP))
 export function modelHolyLand(): HolyModel {
   const base = new Sculpt(), fine = new Sculpt(), water = new Waters()
   ground(base); pangaea(base, water); domain(base, fine, water)
   for (const e of [-1, 1]) { stairs(base, e); port(base, fine, e) }
   const far = raw(base.bend(K).geometry())
-  return { base: far, plain: lite(far.at, 0.012, true), fine: raw(fine.bend(K).geometry()), water: raw(water.geometry(K)) }
+  const { soil, lists } = weld(far, lite(far.at, 0.012, true))
+  return { base: soil, plain: lists[0], fine: weld(raw(fine.bend(K).geometry())).soil, water: raw(water.geometry(K)) }
 }
-const solid = (m: Raw, index = m.index) => {
-  const g = new THREE.BufferGeometry()
-  for (const [k, a] of Object.entries(m.at)) g.setAttribute(k, new THREE.BufferAttribute(a.array, a.size, a.norm))
-  if (index) g.setIndex(new THREE.BufferAttribute(index, 1))
-  return g
-}
-
 export interface HolyLand { group: THREE.Group; detail(away: number): void; update(time: number): void }
 export function createHolyLand(): HolyLand {
   const group = new THREE.Group(), near = new THREE.Group(), rand = rng('terre sainte')
   const add = (g: THREE.BufferGeometry, m: THREE.Material, to: THREE.Object3D) => { const o = new THREE.Mesh(g, m); o.castShadow = o.receiveShadow = true; to.add(o); return o }
   let swap: (close: boolean) => void = () => {}
   const show = (m: HolyModel) => {
-    const full = solid(m.base), plain = solid(m.base, m.plain), town = add(plain, paintMaterial, group)
-    for (const k of Object.keys(full.attributes)) plain.setAttribute(k, full.getAttribute(k)) // mêmes sommets, envoyés une seule fois
+    const full = solid(m.base), plain = thin(full, m.plain), town = add(plain, paintMaterial, group)
     add(solid(m.fine), paintMaterial, near); add(solid(m.water), riverMaterial, group).castShadow = false
     swap = (close) => { town.geometry = close ? full : plain }
   }

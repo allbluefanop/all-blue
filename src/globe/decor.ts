@@ -6,7 +6,8 @@ import { HOLY, holyHeight, holyWidth } from './holyland.ts'
 import { HALF_RED, bend as curl, redCoast, toRing } from './redcoast.ts'
 import { LANDS, flatten, landShape, type Land } from './lands.ts'
 import { DEG, R, clamp, fbm, lerp, lonDelta, rng, smooth } from './math.ts'
-import { ground, orient, raw, type Raw } from './model.ts'
+import { slim } from './weld.ts'
+import { ground, orient, raw, type Index, type Raw } from './model.ts'
 import { laneOf, routeOf, savedRoutes, type SavedRoute } from './routes.ts'
 import { shapeOf, type Shape } from './shapes.ts'
 
@@ -15,9 +16,9 @@ import { shapeOf, type Shape } from './shapes.ts'
  * confiée à l'arrière-plan (`decormason.ts`) pour que l'accueil réponde tout de suite. `terrain.ts` met en scène.
  */
 export interface RedLineModel { soil: Raw; /** Découpage pour la vue lointaine. */ rough: Uint32Array }
-export interface IsletModel { soil: Raw; coarse: Uint32Array; /** Une matrice de 16 nombres par îlot. */ matrix: Float32Array }
+export interface IsletModel { soil: Raw; coarse: Index; /** Une matrice de 16 nombres par îlot. */ matrix: Float32Array }
 /** Une grande terre : son sol, et un découpage léger pour la vue lointaine. */
-export interface LandModel { soil: Raw; coarse: Uint32Array; /** Eau turquoise des côtes. */ shallow: Raw; trees: { kind: TreeKind; matrix: Float32Array; color: Float32Array } | null }
+export interface LandModel { soil: Raw; coarse: Index; /** Eau turquoise des côtes. */ shallow: Raw; trees: { kind: TreeKind; matrix: Float32Array; color: Float32Array } | null }
 export interface Decor { red: RedLineModel; islets: IsletModel[]; lands: LandModel[]; routes: SavedRoute[] }
 
 const KINDS: Biome[] = ['plaine', 'jungle', 'roche', 'plaine', 'neige']
@@ -43,7 +44,7 @@ function modelIslets(coast: Coast): IsletModel[] {
   return grounds.map(({ fine, coarse }, i) => {
     const matrix = new Float32Array(spots[i].length * 16)
     spots[i].forEach(([lon, lat, size], j) => { orient(o, lon, lat, 0); o.rotateY(rand() * 6.3); o.scale.setScalar(size); o.updateMatrix(); o.matrix.toArray(matrix, j * 16) })
-    return { soil: raw(fine), coarse: Uint32Array.from(coarse.index!.array), matrix }
+    return { soil: raw(fine), coarse: slim(Uint32Array.from(coarse.index!.array), coarse.attributes.position.count), matrix }
   })
 }
 
@@ -84,7 +85,7 @@ function woods(l: Land, shape: Shape, r: number, bend: number, flat: number): La
 
 const modelLands = (): LandModel[] => LANDS.map((l, i) => {
   const r = l.size * DEG * R, bend = r / (2 * R), flat = flatten(l), shape = landShape(l, i), { fine, coarse } = ground(shape, 84, 264, bend / flat)
-  return { soil: raw(fine), coarse: Uint32Array.from(coarse.index!.array), shallow: lagoon(shape.shore, r, bend), trees: woods(l, shape, r, bend, flat) }
+  return { soil: raw(fine), coarse: slim(Uint32Array.from(coarse.index!.array), coarse.attributes.position.count), shallow: lagoon(shape.shore, r, bend), trees: woods(l, shape, r, bend, flat) }
 })
 
 function modelRedLine(coast: Coast): RedLineModel {

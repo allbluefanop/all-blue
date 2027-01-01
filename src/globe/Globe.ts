@@ -1,3 +1,4 @@
+import { PHONE } from './memory.ts'
 import * as THREE from 'three'
 import { Line2 } from 'three/addons/lines/Line2.js'
 import { LineGeometry } from 'three/addons/lines/LineGeometry.js'
@@ -102,7 +103,7 @@ export class Globe {
   /** Ouverture de la mer au-dessus de l'Île des Hommes-Poissons : 0 fermée, 1 ouverte. */
   private sea = 0
   /** Netteté du rendu, baissée quand la carte graphique ne suit pas. */
-  private ratio = Math.min(devicePixelRatio, 2)
+  private ratio = Math.min(devicePixelRatio, PHONE ? 1.5 : 2)
   private pace = { time: 0, frames: 0, calm: 0, mode: 'auto' as Quality }
   private covered = 0
   private hole = toVec(HOLE.lon, HOLE.lat).normalize()
@@ -114,6 +115,8 @@ export class Globe {
     this.renderer.shadowMap.enabled = true
     this.renderer.shadowMap.type = THREE.PCFShadowMap
     root.append(this.renderer.domElement)
+    // Carte graphique reprise par le système (téléphone en veille, mémoire pleine) : on repart proprement, sauf si cela se répète
+    this.renderer.domElement.addEventListener('webglcontextrestored', () => { if (!this.gone && performance.now() > 20000) location.reload() })
     const overlay = document.createElement('div')
     overlay.className = 'labels'
     root.append(overlay)
@@ -153,7 +156,7 @@ export class Globe {
     this.sunny.group.visible = false
     this.scene.add(this.sunny.group)
     this.sun.castShadow = true
-    this.sun.shadow.mapSize.set(2048, 2048)
+    this.sun.shadow.mapSize.setScalar(PHONE ? 1024 : 2048)
     this.sun.shadow.bias = -0.0006
     this.sun.shadow.normalBias = 0.014
     for (const crew of CREWS) {
@@ -273,7 +276,7 @@ export class Globe {
 
     const { cam, alt } = this.camera
     // En qualité légère, chaque chose se simplifie plus tôt
-    const far = eco ? 1.6 : 1
+    const far = eco ? 1.6 : PHONE ? 1.3 : 1
     const city = cam.position.distanceTo(HOLY_SPOT) * far
     this.redLine.detail(alt * far, Math.abs(cam.position.x), city); if (city < 9) this.redLine.update?.(now / 1000)
     this.islets.detail(alt * far)
@@ -284,7 +287,7 @@ export class Globe {
       const d = cam.position.distanceTo(m.pos), tall = R + 1.4 + (m.place.size ?? 0) * 0.3
       // Une île passée derrière l'horizon n'est pas dessinée
       m.island.group.visible = cam.position.angleTo(m.pos) < Math.acos(R / cam.position.length()) + Math.acos(R / tall) + 0.03
-      if (!m.island.group.visible) continue
+      if (!m.island.group.visible) { m.island.detail(99); continue }
       if (m.place.id === 'gyojin') this.sea = 1 - smooth(6.6, 8.6, d) // la mer se referme quand on s'éloigne
       m.island.detail(d * far)
       if (d * far < 9) m.island.update(now / 1000, s.limit)
@@ -301,7 +304,8 @@ export class Globe {
     this.sun.target.position.copy(spot)
     this.sun.position.copy(spot).addScaledVector(light, 12)
     // De loin, les ombres s'arrêtent sans changer d'effet : couper `castShadow` ferait tout recompiler
-    this.sun.shadow.autoUpdate = alt < 9 && !eco
+    this.sun.shadow.autoUpdate = alt < 9 && !eco && !PHONE
+    if (PHONE && alt < 9 && !eco && ++this.tick % 3 === 0) this.sun.shadow.needsUpdate = true // une image sur trois suffit
     this.sun.shadow.intensity = alt < 9 && !eco ? 1 : 0
     if (sc.right !== span) { sc.left = sc.bottom = -span; sc.right = sc.top = span; sc.near = 1; sc.far = 24; sc.updateProjectionMatrix() }
     this.planet.update(now / 1000, light, alt, night)
@@ -332,8 +336,12 @@ export class Globe {
   }
 
   /** Maçons en attente d'une île : plusieurs travaillent de front, sans prendre tout le processeur. */
-  private idle: (Worker | null)[] = Array.from({ length: clamp((navigator.hardwareConcurrency || 4) - 2, 1, matchMedia('(pointer: coarse)').matches ? 2 : 4) }, () => new Worker(new URL('./mason.ts', import.meta.url), { type: 'module' }))
-  private masons = [...this.idle]
+  private crewSize = clamp((navigator.hardwareConcurrency || 4) - 2, 1, PHONE ? 2 : 4)
+  /** `undefined` : pas encore embauché ; `null` : indisponible, on calcule sur place. */
+  private idle: (Worker | null | undefined)[] = Array.from({ length: this.crewSize })
+  private masons = new Set<Worker>()
+  private hire() { const w = new Worker(new URL('./mason.ts', import.meta.url), { type: 'module' }); this.masons.add(w); return w }
+  private tick = 0
   private ready: Marker[] = []
   private load = -1
   /** Distribue les îles à calculer, les plus proches d'abord. La page n'est jamais figée. */
@@ -342,8 +350,10 @@ export class Globe {
     if (!s || !this.idle.length) return
     const at = toVec(this.camera.lon, this.camera.lat), far = (m: Marker) => (m.shown ? 0 : 1e6) + m.pos.distanceToSquared(at)
     const list = this.markers.filter((m) => !m.asked && (m.shown || s.waiting)).sort((a, b) => far(a) - far(b))
+    // Plus rien à construire : les maçons partent et rendent leur mémoire
+    if (!list.length && this.masons.size && this.idle.length === this.crewSize) { this.masons.forEach((w) => w.terminate()); this.masons.clear(); this.idle = this.idle.map((w) => (w ? undefined : w)) }
     for (const m of list.slice(0, this.idle.length)) {
-      const mason = this.idle.pop()!
+      const slot = this.idle.pop(), mason = slot === undefined ? this.hire() : slot
       m.asked = true
       const show = (model?: Model) => {
         if (this.gone) return
@@ -374,7 +384,7 @@ export class Globe {
       this.sun.shadow.needsUpdate = true
       this.renderer.setViewport(0, 0, 8, 8)
       // Une passe par niveau de finesse : aucun maillage ne partira en plein vol
-      for (const d of [20, 8, 4]) { detail(d); const decor = this.fresh ? d : 20; this.redLine.detail(decor, 0, decor); this.islets.detail(decor); group.traverse((o) => { if (!o.visible) { o.visible = true; hidden.push(o) } }); this.renderer.render(this.scene, this.camera.cam) }
+      for (const d of [20, 8, PHONE ? 5 : 4]) { detail(d); const decor = this.fresh ? d : 20; this.redLine.detail(decor, 0, decor); this.islets.detail(decor); group.traverse((o) => { if (!o.visible) { o.visible = true; hidden.push(o) } }); this.renderer.render(this.scene, this.camera.cam) }
       this.renderer.setViewport(0, 0, w, h)
       culled.forEach((o) => { o.frustumCulled = true }); hidden.forEach((o) => { o.visible = false })
       this.fresh = false

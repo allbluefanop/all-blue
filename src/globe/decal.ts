@@ -54,6 +54,7 @@ export function paintDecal(p: Place, lay: Layout, stamps: Stamp[], px: number): 
     g.fillStyle = o; g.fillRect(x - q, z - q, q * 2, q * 2)
   }
   const t = new THREE.CanvasTexture(c)
+  t.onUpdate = () => { c.width = c.height = 0 } // la carte graphique a sa copie : l'image peinte est rendue
   t.flipY = false; t.premultiplyAlpha = true; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8
   return t
 }
