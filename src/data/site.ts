@@ -13,7 +13,7 @@ export const SITE = {
    */
   form: '071347b6-728b-403f-a497-3131a21fea44',
   /** Code donné par Google Search Console (« balise HTML », la valeur de `content`). Facultatif. */
-  google: '',
+  google: 'qNpNCrhEq8sXHffKd16hrFT3XUHuDElF3zYGidBBLlI',
   /** Les coordonnées complètes de l'hébergeur sont obligatoires, même pour un site de particulier. */
   host: { name: 'GitHub, Inc. (GitHub Pages)', address: '88 Colin P. Kelly Jr. St., San Francisco, CA 94107, United States', contact: 'https://support.github.com' },
   /** Dernière relecture de ces pages. */
