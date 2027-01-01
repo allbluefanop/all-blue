@@ -3,6 +3,7 @@ import { CREWS, PLACES, type Biome } from '../data/index.ts'
 import type { TreeKind } from './flora.ts'
 import { carve } from './canals.ts'
 import { HOLY, holyHeight, holyWidth } from './holyland.ts'
+import { HALF_RED, bend as curl, redCoast, toRing } from './redcoast.ts'
 import { LANDS, flatten, landShape, type Land } from './lands.ts'
 import { DEG, R, clamp, fbm, lerp, lonDelta, rng, smooth } from './math.ts'
 import { ground, orient, raw, type Raw } from './model.ts'
@@ -22,7 +23,8 @@ export interface Decor { red: RedLineModel; islets: IsletModel[]; lands: LandMod
 const KINDS: Biome[] = ['plaine', 'jungle', 'roche', 'plaine', 'neige']
 export const isletShape = (i: number) => shapeOf({ id: 'ilot' + i, biome: KINDS[i % 5] })
 
-function modelIslets(): IsletModel[] {
+type Coast = ReturnType<typeof redCoast>
+function modelIslets(coast: Coast): IsletModel[] {
   const rand = rng('ilots'), grounds = Array.from({ length: 10 }, (_, i) => ground(isletShape(i), 15, 48, 0.005))
   const routes = CREWS.flatMap((c, i) => c.steps.slice(1).map((to, k) => routeOf(c.steps[k].place, to.place, laneOf(i))))
   const spots: [number, number, number][][] = grounds.map(() => [])
@@ -30,7 +32,8 @@ function modelIslets(): IsletModel[] {
     const lon = rand() * 360 - 180, lat = Math.asin(rand() * 1.8 - 0.9) / DEG
     const big = Math.abs(lat) > 16 ? rand() ** 5 * 0.24 : 0, size = 0.05 + rand() * 0.1 + big, wide = size / DEG / R // quelques-uns forment de vraies îles
     const red = Math.min(Math.abs(lon), 180 - Math.abs(lon)) * Math.cos(lat * DEG)
-    if (red < 5 + wide || (Math.abs(lat) > 8.5 && Math.abs(lat) < 16)) continue
+    const [t, x] = toRing(lon, lat)
+    if (Math.abs(x) < coast(t, x) + 3 + wide || red < 5 + wide || (Math.abs(lat) > 8.5 && Math.abs(lat) < 16)) continue
     if (PLACES.some((p) => Math.hypot((p.lon - lon) * Math.cos(lat * DEG), p.lat - lat) < p.size * 1.6 + 0.4 + wide)) continue
     if (LANDS.some((l) => Math.hypot(lonDelta(l.lon, lon) * Math.cos(lat * DEG), l.lat - lat) < l.size * 0.9 + wide)) continue
     if (routes.some((r) => r.some((p) => Math.hypot((p.lon - lon) * Math.cos(lat * DEG), p.lat - lat) < 0.9 + wide))) continue // la voie est libre pour les navires
@@ -84,8 +87,8 @@ const modelLands = (): LandModel[] => LANDS.map((l, i) => {
   return { soil: raw(fine), coarse: Uint32Array.from(coarse.index!.array), shallow: lagoon(shape.shore, r, bend), trees: woods(l, shape, r, bend, flat) }
 })
 
-function modelRedLine(): RedLineModel {
-  const HALF = 850, CITY = 420, N = 2160, W = 116, half = 2.9, pos: number[] = [], hs: number[] = [], paint: number[] = [], idx: number[] = [], v = new THREE.Vector3(), nrm = new THREE.Vector3()
+function modelRedLine(coast: Coast): RedLineModel {
+  const HALF = 850, CITY = 420, N = 2160, W = 116, half = HALF_RED, pos: number[] = [], hs: number[] = [], paint: number[] = [], idx: number[] = [], v = new THREE.Vector3(), nrm = new THREE.Vector3()
   const zone = 20 * DEG, turn = Math.PI * 2
   /** Bruit le long de l'anneau, raccordé en douceur là où l'anneau se referme. */
   const ring = (t: number, u: number, f: number, k: number) => {
@@ -93,13 +96,17 @@ function modelRedLine(): RedLineModel {
     const w = smooth(turn - zone - 0.12, turn - zone, t)
     return w ? n(t) * (1 - w) + n(t - turn) * w : n(t)
   }
-  const H = (t: number, u: number) => {
+  const H = (t: number, u: number, wide: number) => {
     const cs = Math.cos(t), sn = Math.sin(t), lat = Math.asin(sn) / DEG
     const wild = 0.72 + 0.32 * ring(t, Math.sign(u), 11, 1.7) + (ring(t, Math.sign(u), 38, 2.3) - 0.5) * 0.1
     const z = -(lat - HOLY.lat) * DEG * R, x = -u * half * DEG * R // repère de Marie-Joie
     const width = cs > 0 ? lerp(0.95 + (wild - 0.88) * 0.25, wild, smooth(13, 21, Math.abs(lat))) : holyWidth(z, wild, u < 0 ? 5 : 70)
-    const cliff = smooth(0, 0.13, width - Math.abs(u))
-    let h = cliff * (0.36 + 0.24 * ring(t, u, 18, 1.6) + 0.13 * ring(t, u, 48, 3.4))
+    const cliff = smooth(0, 0.13 / wide, width - Math.abs(u))
+    let h = cliff * (0.36 + 0.24 * ring(t, u * wide, 18, 1.6) + (wide === 1 ? 0.13 : 0.1) * ring(t, u * wide, 48, 3.4))
+    if (wide !== 1) { // loin des passages : chaînes de montagnes, vallées et plateaux
+      const a = u * wide, crest = 1 - Math.abs(ring(t, a, 10, 1.3) - 0.5) * 2, inland = smooth(0.05 / wide, 0.5, width - Math.abs(u)), much = smooth(0, 0.25, Math.abs(wide - 1))
+      h += much * cliff * inland * (crest ** 3 * 0.34 - 0.16 * smooth(0.5, 0.68, ring(t, a + 7, 9, 1.1)))
+    }
     if (cs > 0) h = carve((u * half) / cs, lat, h, cliff) // Reverse Mountain et ses canaux
     if (cs < 0) h = holyHeight(x, z, h, Math.abs(u), width)
     return h - 0.03
@@ -113,8 +120,9 @@ function modelRedLine(): RedLineModel {
     return k <= before ? lerp(zone, c0, k / before) : k <= before + CITY ? lerp(c0, c1, (k - before) / CITY) : lerp(c1, turn - zone, (k - before - CITY) / (rest - before))
   }
   for (let i = 0; i <= N; i++) for (let j = 0; j <= W; j++) {
-    const t = row(i), u = (j / W) * 2 - 1, x = u * half * DEG, h = H(t, u)
-    v.set(Math.sin(x), Math.sin(t) * Math.cos(x), Math.cos(t) * Math.cos(x)).multiplyScalar(R + h)
+    const t = row(i), u = (j / W) * 2 - 1, wide = coast(t, u) / half, x = u * wide * half * DEG, h = H(t, u, wide)
+    const s = t + curl(t, x / DEG)
+    v.set(Math.sin(x), Math.sin(s) * Math.cos(x), Math.cos(s) * Math.cos(x)).multiplyScalar(R + h)
     pos.push(v.x, v.y, v.z); hs.push(h, 0, 0)
     paint.push(0.16, 0.05, 0.05, 0)
     if (i < N && j < W) { const a = i * (W + 1) + j, b = a + W + 1; idx.push(a, a + 1, b, a + 1, b + 1, b) }
@@ -139,4 +147,8 @@ function modelRedLine(): RedLineModel {
   return { soil: raw(geo), rough: Uint32Array.from(rough) }
 }
 
-export const modelDecor = (): Decor => ({ red: modelRedLine(), islets: modelIslets(), lands: modelLands(), routes: savedRoutes() })
+export function modelDecor(): Decor {
+  CREWS.forEach((c, i) => c.steps.slice(1).forEach((to, k) => routeOf(c.steps[k].place, to.place, laneOf(i))))
+  const routes = savedRoutes(), coast = redCoast(routes)
+  return { red: modelRedLine(coast), islets: modelIslets(coast), lands: modelLands(), routes }
+}

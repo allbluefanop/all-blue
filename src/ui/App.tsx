@@ -28,6 +28,8 @@ import { FeatToast } from './Notebook.tsx'
 import { note, noteAdvance } from '../notebook.ts'
 import { knownSteps } from '../globe/timeline.ts'
 import { Timeline } from './Timeline.tsx'
+import { Scattered } from './Scattered.tsx'
+import { SPLIT, straysAt } from '../data/scatter.ts'
 import { labelOf, limitOf, loadProgress, saveProgress, type Progress } from './progress.ts'
 
 type Menu = 'crews' | 'bounties' | 'codex' | 'layers' | 'ambience' | null
@@ -96,7 +98,10 @@ export function App() {
   const crew = CREWS.find((c) => c.id === follow)!
   const pages = phase ? pagesOf(crew, phase, limit, mode) : []
   const manual = mode === 'full' && !!phase && !phase.sailing
-  const hold = manual ? Infinity : pages[0] ? readingTime(pages[0][1]) : 0
+  // Les deux ans de séparation : le temps de voir où chacun est parti
+  const apart = !!phase && !phase.sailing && follow === 'mugiwara' && phase.step.place === 'rusukaina'
+  const hold = manual ? Infinity : Math.max(pages[0] ? readingTime(pages[0][1]) : 0, apart ? 15 : 0)
+  const strays = crews.has('mugiwara') && !(playing && follow !== 'mugiwara') ? straysAt(view, limit) : []
   const read = manual && pages.length > 1 ? page / (pages.length - 1) : 0
   useEffect(() => { globe.current?.set({ limit, view, crews, layers, hour: ambience.hour, quality: ambience.quality, covered: menu === 'codex', waiting: opening || asking || boarding, selected, playing: playing && !log, follow, speed: mode === 'full' ? 1 : speed, hold, read }) }, [limit, view, crews, layers, ambience.hour, ambience.quality, menu, selected, playing, follow, speed, hold, read, mode, log, opening, asking, boarding])
   useEffect(() => { setVolumes(ambience.volumes); setMusicVolume(ambience.volumes.music) }, [ambience.volumes])
@@ -234,7 +239,7 @@ export function App() {
         {MENU.map(([id, icon, name]) => <button key={id} aria-expanded={menu === id} onClick={() => { setPlaying(false); if (isPhone()) setSelected(null); setMenu(menu === id ? null : id) }}><Icon name={icon} size={26} /><span>{name}</span></button>)}
       </nav>
 
-      {menu === 'crews' && <CrewPanel {...{ limit, crews }} onCrews={setCrews} onVoyage={(id) => voyage(id, true)} onLog={setLog} onClose={() => setMenu(null)} />}
+      {menu === 'crews' && <CrewPanel {...{ limit, crews }} onCrews={setCrews} onVoyage={(id) => voyage(id, true)} onLog={setLog} onApart={() => { setMenu(null); setSelected(null); setPlaying(false); setCrews((c) => new Set(c).add('mugiwara')); setView(Math.min(limit, SPLIT.to - 1)); globe.current?.overview() }} onClose={() => setMenu(null)} />}
       {menu === 'layers' && <LayerPanel limit={limit} onPlace={(id) => { setMenu(null); select(id) }} layers={layers} onLayers={setLayers} onTab={openBook} onClose={() => setMenu(null)} />}
       {menu === 'ambience' && <AmbiencePanel value={ambience} onChange={changeAmbience} onClose={() => setMenu(null)} progress={progress ? labelOf(progress) : t('À choisir')} onProgress={() => setAsking(true)} onTab={openBook} onIntro={() => { setMenu(null); setSelected(null); setOpening(true) }} />}
       {menu === 'bounties' && <BountyWall limit={limit} onClose={() => setMenu(null)} onVoyage={(id) => voyage(id, true)} onWho={(id) => { setSpot({ tab: 'people', id }); setMenu('codex') }} />}
@@ -248,6 +253,8 @@ export function App() {
         <button onClick={() => globe.current?.camera.zoom(1.6)} aria-label={t('Dézoomer')}><Icon name="minus" /></button>
         <button onClick={() => { setPlaying(false); globe.current?.camera.home() }} aria-label={t('Voir tout le globe')}><Icon name="globe" /></button>
       </div>
+
+      {strays.length > 0 && !menu && !selected && !asking && !opening && !boarding && !(playing && phase?.sailing) && <Scattered key={String(playing)} list={strays} limit={limit} onGo={(id) => globe.current?.focusPlace(id)} onAll={() => globe.current?.overview()} />}
 
       {playing && phase && <Narrator {...{ crew, phase, limit, mode, speed, page }} paused={!!log} onPage={setPage} onDepart={() => globe.current?.depart()} onSkip={(by) => globe.current?.skip(by)}
         onMode={changeMode} onSpeed={() => setSpeed(speed === 4 ? 1 : speed * 2)} onLog={() => setLog(follow)} music={ambience.music} onMusic={() => { if (!ambience.music) wakeMusic(); changeAmbience({ ...ambience, music: !ambience.music }) }} />}

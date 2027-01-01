@@ -16,6 +16,7 @@ import { HOLY } from './holyland.ts'
 import { createIsland, eveGlow, createIslets, createLands, createRedLine, type Island } from './terrain.ts'
 import { placeAltitude } from './model.ts'
 import type { Decor } from './decor.ts'
+import { SCATTER, straysAt } from '../data/scatter.ts'
 import { HOLE, berthReach, laneOf, learnRoutes, routeLength } from './routes.ts'
 import { alongLeg, buildLegs, knownSteps, moored, whereIs, type Leg, type Where } from './timeline.ts'
 
@@ -70,6 +71,8 @@ export class Globe {
   private islets = createIslets()
   private lands = createLands()
   /** Le décor commun est affiché ; les îles ne sont préparées qu'ensuite. */
+  /** Les Mugiwara dispersés : un portrait sur chaque île, et la trace du vol de trois jours depuis Sabaody. */
+  private strays: { s: (typeof SCATTER)[number]; el: HTMLButtonElement; pos: THREE.Vector3; flight?: Line2 }[] = []
   private settled = false
   private decorMason = new Worker(new URL('./decormason.ts', import.meta.url), { type: 'module' })
   private renderer: THREE.WebGLRenderer
@@ -123,6 +126,24 @@ export class Globe {
       el.addEventListener('click', () => this.ev.onSelect(place.id))
       overlay.append(el)
       this.markers.push({ place, el, pos: toVec(place.lon, place.lat, Math.max(0, placeAltitude(place)) + (place.id === 'gyojin' ? 0.12 : 0.05)), w: place.name.length * 7.4 + 30, island: null, asked: !place.size, built: !place.size, shown: false })
+    }
+    const sabaody = PLACE.get('sabaody')!, flying = new LineMaterial({ color: '#ff9fcb', linewidth: 2.6, dashed: true, dashSize: 0.09, gapSize: 0.08, transparent: true, opacity: 0.9 })
+    for (const s of SCATTER) {
+      const p = PLACE.get(s.place)!, el = document.createElement('button'), pos = toVec(p.lon, p.lat, Math.max(0, placeAltitude(p)) + 0.05)
+      el.className = 'stray'; el.tabIndex = -1; el.style.display = 'none'
+      el.innerHTML = `<img src="${import.meta.env.BASE_URL}images/primes/${s.photo}.webp" alt="" loading="lazy"><b></b>`
+      el.lastElementChild!.textContent = s.name
+      el.addEventListener('click', () => this.ev.onSelect(s.place))
+      overlay.append(el)
+      let flight: Line2 | undefined
+      if (s.from < 593) { // seul le vol lancé par Kuma est connu
+        const a = toVec(sabaody.lon, sabaody.lat, 0).normalize(), b = pos.clone().normalize(), angle = a.angleTo(b), pts: number[] = []
+        for (let i = 0; i <= 60; i++) { const k = i / 60, v = a.clone().multiplyScalar(Math.sin((1 - k) * angle)).addScaledVector(b, Math.sin(k * angle)).divideScalar(Math.sin(angle)).multiplyScalar(lerp(R + 0.05, pos.length(), k) + Math.sin(k * Math.PI) * (0.25 + angle * 0.9)); pts.push(v.x, v.y, v.z) }
+        flight = new Line2(new LineGeometry().setPositions(pts), flying)
+        flight.computeLineDistances(); flight.renderOrder = 2; flight.visible = false
+        this.scene.add(flight)
+      }
+      this.strays.push({ s, el, pos, flight })
     }
     this.sun.castShadow = true
     this.sun.shadow.mapSize.set(2048, 2048)
@@ -208,7 +229,12 @@ export class Globe {
     })
   }
 
+  /** Recule pour montrer d'un coup d'œil les îles où l'équipage est dispersé. */
+  overview() { this.free = true; this.flyWide() }
+  private flyWide() { this.camera.flyTo(116, -3, 17 * Math.max(1, (1.1 * this.size.h) / this.size.w)) }
+
   focusPlace(id: string) {
+    this.free = true
     const p = PLACE.get(id)
     if (p) this.camera.flyTo(p.lon, p.lat, p.size ? clamp(p.size * 1.05, 1.7, 3.9) + (p.level?.kind === 'ciel' ? 1.6 : p.id === 'gyojin' ? 0.5 : 0) : p.id === 'reverse' ? 4.6 : 2.6)
   }
@@ -412,7 +438,10 @@ export class Globe {
     if (key !== this.phaseKey) { this.phaseKey = key; this.free = false; this.ev.onPhase({ step: w.step, sailing: t.sailing, index: t.i + (t.sailing ? 1 : 0), total: f.steps.length }) }
     const p = w.point, size = t.sailing ? 1.7 : PLACE.get(now.place)!.size, tight = this.tight(p.lon, p.lat, p.alt)
     const alt = t.sailing ? lerp(clamp(2.8 + routeLength(leg?.path ?? out!.path) * 0.06, 3.4, 7), 3.1, tight) : clamp(size * 1.25, 2.2, 4.4)
-    if (!this.free) this.camera.flyTo(p.lon, p.lat + (t.sailing ? 0.5 : size * 0.6), alt + Math.max(0, p.alt) * 1.1)
+    // Les deux ans : Luffy d'abord, puis on recule pour voir où sont les autres
+    const apart = !t.sailing && now.place === 'rusukaina' && f.crew.id === 'mugiwara' && t.t > 0.12
+    if (!this.free && apart) this.flyWide()
+    else if (!this.free) this.camera.flyTo(p.lon, p.lat + (t.sailing ? 0.5 : size * 0.6), alt + Math.max(0, p.alt) * 1.1)
     const ch = Math.max(1, Math.round(this.view))
     if (ch !== before) this.ev.onView(ch)
   }
@@ -500,6 +529,13 @@ export class Globe {
 
   private labels(s: GlobeState) {
     const alt = this.camera.alt, taken: [number, number, number, number][] = []
+    const lost = s.crews.has('mugiwara') && (!this.trip || this.trip.crew === 'mugiwara') ? straysAt(this.view, s.limit) : []
+    for (const k of this.strays) {
+      const on = lost.includes(k.s), p = on ? this.project(k.pos) : null
+      if (k.flight) k.flight.visible = on
+      k.el.style.display = p ? '' : 'none'
+      if (p) k.el.style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px)`
+    }
     const maxPrio = alt < 7 ? 3 : alt < 15 ? 2 : 1
     const rank = (m: Marker) => (s.selected === m.place.id ? 0 : m.el.dataset.flag && m.el.dataset.flag !== 'extra' ? 0.5 : m.place.prio)
     const list = this.markers.map((m) => ({ m, k: rank(m), p: m.shown ? this.project(m.pos) : null }))

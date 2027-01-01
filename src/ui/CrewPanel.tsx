@@ -3,11 +3,12 @@ import { t } from '../i18n/index.ts'
 import { CREWS } from '../data/index.ts'
 import { Icon } from './Icon.tsx'
 import { Poster, noticesOf, photoOf } from './Poster.tsx'
+import { SPLIT } from '../data/scatter.ts'
 import { PERSON } from './family.ts'
 
 export function CrewPanel(props: {
   limit: number; crews: ReadonlySet<string>
-  onCrews(c: Set<string>): void; onVoyage(id: string): void; onLog(id: string): void; onClose(): void
+  onCrews(c: Set<string>): void; onVoyage(id: string): void; onLog(id: string): void; /** Montre où chacun était pendant les deux ans. */ onApart(): void; onClose(): void
 }) {
   const { limit, crews } = props
   const [open, setOpen] = useState<string | null>(null)
@@ -35,6 +36,7 @@ export function CrewPanel(props: {
                   <ul className="mini">{members.map((m) => [m.photo, noticesOf(PERSON.get(m.photo)!, limit).at(-1)] as const).map(([id, n]) => n && <li key={id}><Poster n={n} /></li>)}</ul>
                   <button className="primary" onClick={() => props.onVoyage(c.id)}><Icon name="play" />{t('Suivre son voyage')}</button>
                   <button className="quiet" onClick={() => props.onLog(c.id)}><Icon name="book" size={18} />{t('Journal de bord')}</button>
+                  {c.id === 'mugiwara' && limit >= SPLIT.from && <button className="quiet" onClick={props.onApart}><Icon name="eye" size={18} />{t('Où étaient-ils pendant les deux ans ?')}</button>}
                 </div>}
               </li>
             )

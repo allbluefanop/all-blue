@@ -13,9 +13,10 @@ import { ARCS, CREWS, PLACES, PONEGLYPHS } from './index.ts'
 import { NEWS } from './news.ts'
 import { QUESTIONS } from './questions.ts'
 import { CREW_LOG } from './logbook.ts'
+import { SCATTER } from './scatter.ts'
 import { SCORE } from './music.ts'
 import { PEOPLE } from './people.ts'
 import { TALES } from './tales.ts'
 
 /** Tout ce qui se lit sur le site : c'est la liste que les langues traduisent. */
-export const TEXTS = [ARCS, PLACES, DEPTH, CREWS, PONEGLYPHS, IMAGES, PEOPLE, TALES, CREW_LOG, ERAS, HISTORY, DOSSIERS, PEOPLES, SAGA, FACTIONS, FRUITS, WEAPONS, WORDS, CHARACTERS, BATTLES, CAST, GROUPS, QUESTIONS, NEWS, SCORE.map((s) => s.name)]
+export const TEXTS = [ARCS, PLACES, DEPTH, CREWS, PONEGLYPHS, IMAGES, PEOPLE, TALES, CREW_LOG, ERAS, HISTORY, DOSSIERS, PEOPLES, SAGA, FACTIONS, FRUITS, WEAPONS, WORDS, CHARACTERS, BATTLES, CAST, GROUPS, QUESTIONS, NEWS, SCATTER, SCORE.map((s) => s.name)]

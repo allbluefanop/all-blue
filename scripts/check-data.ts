@@ -1,6 +1,7 @@
 // Vérifie la cohérence des données : `npm run check`
 import { ARCS, CREWS, LATEST_CHAPTER, LATEST_EPISODE, PLACE, PLACES, PONEGLYPHS } from '../src/data/index.ts'
 import { existsSync } from 'node:fs'
+import { SCATTER } from '../src/data/scatter.ts'
 import { IMAGES } from '../src/data/images.ts'
 import { PEOPLE } from '../src/data/people.ts'
 import { TALES } from '../src/data/tales.ts'
@@ -93,6 +94,7 @@ for (const c of CREWS) for (let limit = c.ch; limit <= LATEST_CHAPTER; limit++) 
   if (!pages.length || pages.some(([, text]) => !text)) fail(`voyage muet : ${at}`)
   if (pages.some(([ch]) => ch > limit) || PLACE.get(step.place)!.ch > limit) fail(`voyage trop bavard : ${at}`)
 }
+for (const s of SCATTER) { file(`primes/${s.photo}.webp`); if ((PLACE.get(s.place)?.ch ?? Infinity) > s.from || s.notes[0].ch > s.from) fail(`deux ans : ${s.name} à « ${s.place} » est montré trop tôt ou sans texte`) }
 for (const id of Object.keys(CREW_LOG)) if (!CREWS.some((c) => c.id === id)) fail(`journal : équipage inconnu « ${id} »`)
 for (const id of Object.keys(DEPTH)) if (!PLACE.has(id)) fail(`en profondeur : lieu inconnu « ${id} »`)
 const who = new Set(CHARACTERS.map((c) => c.id))

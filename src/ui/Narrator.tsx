@@ -67,7 +67,7 @@ export function Narrator(p: {
   })
 
   return (
-    <div className={`log ${mode}`}>
+    <div className={`log ${mode}${!sailing && crew.id === 'mugiwara' && step.place === 'rusukaina' ? ' apart' : ''}`}>
       <div className="eyecatch" key={`${index}${sailing}`} data-sea={stop.sea}>
         <p className="leg">{sailing ? t('Cap sur') : t('Escale {n} sur {m}', { n: index + 1, m: total })}{step.guess && ` · ${t('trajet supposé')}`}</p>
         <strong>{stop.name}</strong>
