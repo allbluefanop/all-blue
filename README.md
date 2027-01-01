@@ -79,6 +79,8 @@ Adresses à partager : `#ile/water7`, `#livre/people/robin`, `#livre/battles/zor
 
 Un personnage qui change de titre au fil de l'histoire a un `role` de départ et des `titles` datés.
 
+Positions des îles : recoupées avec la [carte du monde de The Library of Ohara](https://thelibraryofohara.com/one-piece-world-map/), un travail de fans. Les grandes terres sans nom (`src/globe/lands.ts`) sont un décor inventé pour ce site.
+
 ## Langues
 
 Le français est la source : on écrit en français dans les données, ou avec `t('…')` dans l'interface. Un texte modifié est à retraduire ; `npm run check` et le build refusent un oubli.

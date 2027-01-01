@@ -13,7 +13,7 @@ import { createWeather, daylight } from './weather.ts'
 import { createSeaNames } from './seanames.ts'
 import type { Model } from './model.ts'
 import { HOLY } from './holyland.ts'
-import { createIsland, eveGlow, createIslets, createRedLine, type Island } from './terrain.ts'
+import { createIsland, eveGlow, createIslets, createLands, createRedLine, type Island } from './terrain.ts'
 import { placeAltitude } from './model.ts'
 import type { Decor } from './decor.ts'
 import { HOLE, berthReach, laneOf, learnRoutes, routeLength } from './routes.ts'
@@ -68,6 +68,7 @@ export class Globe {
   readonly camera: GlobeCamera
   private redLine = createRedLine()
   private islets = createIslets()
+  private lands = createLands()
   /** Le décor commun est affiché ; les îles ne sont préparées qu'ensuite. */
   private settled = false
   private decorMason = new Worker(new URL('./decormason.ts', import.meta.url), { type: 'module' })
@@ -155,7 +156,7 @@ export class Globe {
     this.decorMason.terminate()
     if (this.gone) return
     learnRoutes(d.routes)
-    this.redLine.fill(d.red); this.islets.fill(d.islets)
+    this.redLine.fill(d.red); this.islets.fill(d.islets); this.lands.fill(d.lands); this.islets.group.add(this.lands.group)
     await this.renderer.compileAsync(this.islets.group, this.camera.cam, this.scene)
     if (this.gone) return
     this.scene.add(this.islets.group)

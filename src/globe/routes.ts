@@ -1,5 +1,6 @@
 import { PLACE, PLACES, type Place } from '../data/index.ts'
 import { ascentPath, descentPath, summitPoint, type Blue, type GeoPoint } from './canals.ts'
+import { LANDS } from './lands.ts'
 import { DEG, R, clamp, lerp, lonDelta } from './math.ts'
 import { placeAltitude } from './model.ts'
 
@@ -21,6 +22,7 @@ interface Disc { lon: number; lat: number; r: number }
 const DISCS: Disc[] = [
   ...PLACES.filter((p) => p.size && p.level?.kind !== 'ciel' && p.id !== 'gyojin').map((p) => ({ lon: p.lon, lat: p.lat, r: p.size * 1.08 + 0.6 })),
   { lon: HOLE.lon, lat: HOLE.lat, r: HOLE.radius + 0.25 },
+  ...LANDS.map((l) => ({ lon: l.lon, lat: l.lat, r: l.size * 0.95 + 0.5 })),
 ]
 
 /** Traversée en mer : plus court chemin sur une grille (A*) autour des îles, puis lissage. */
@@ -30,7 +32,7 @@ function sail(a: GeoPoint, b: GeoPoint, lane: number): GeoPoint[] {
   const x0 = Math.max(side[0], Math.min(a.lon, b.lon) - 9), x1 = Math.min(side[1], Math.max(a.lon, b.lon) + 9)
   let y0 = Math.min(a.lat, b.lat) - 9, y1 = Math.max(a.lat, b.lat) + 9
   if (calm) { y0 = Math.min(-8.4, a.lat, b.lat); y1 = Math.max(8.4, a.lat, b.lat) } // on ne traverse pas Calm Belt pour rien
-  const near = DISCS.filter((d) => d.lon > x0 - 6 && d.lon < x1 + 6 && d.lat > y0 - 6 && d.lat < y1 + 6)
+  const near = DISCS.filter((d) => d.lon > x0 - 16 && d.lon < x1 + 16 && d.lat > y0 - 11 && d.lat < y1 + 11)
   const w = Math.ceil((x1 - x0) / step) + 1, h = Math.ceil((y1 - y0) / step) + 1, n = w * h
   const cost = new Float32Array(n)
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {

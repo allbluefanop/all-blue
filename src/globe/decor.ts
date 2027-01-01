@@ -1,11 +1,13 @@
 import * as THREE from 'three'
 import { CREWS, PLACES, type Biome } from '../data/index.ts'
+import type { TreeKind } from './flora.ts'
 import { carve } from './canals.ts'
 import { HOLY, holyHeight, holyWidth } from './holyland.ts'
-import { DEG, R, clamp, fbm, lerp, rng, smooth } from './math.ts'
+import { LANDS, flatten, landShape, type Land } from './lands.ts'
+import { DEG, R, clamp, fbm, lerp, lonDelta, rng, smooth } from './math.ts'
 import { ground, orient, raw, type Raw } from './model.ts'
 import { laneOf, routeOf, savedRoutes, type SavedRoute } from './routes.ts'
-import { shapeOf } from './shapes.ts'
+import { shapeOf, type Shape } from './shapes.ts'
 
 /**
  * Calcul de Red Line, des îlots et des routes, sans rien afficher : plus d'une seconde de travail,
@@ -13,7 +15,9 @@ import { shapeOf } from './shapes.ts'
  */
 export interface RedLineModel { soil: Raw; /** Découpage pour la vue lointaine. */ rough: Uint32Array }
 export interface IsletModel { soil: Raw; coarse: Uint32Array; /** Une matrice de 16 nombres par îlot. */ matrix: Float32Array }
-export interface Decor { red: RedLineModel; islets: IsletModel[]; routes: SavedRoute[] }
+/** Une grande terre : son sol, et un découpage léger pour la vue lointaine. */
+export interface LandModel { soil: Raw; coarse: Uint32Array; /** Eau turquoise des côtes. */ shallow: Raw; trees: { kind: TreeKind; matrix: Float32Array; color: Float32Array } | null }
+export interface Decor { red: RedLineModel; islets: IsletModel[]; lands: LandModel[]; routes: SavedRoute[] }
 
 const KINDS: Biome[] = ['plaine', 'jungle', 'roche', 'plaine', 'neige']
 export const isletShape = (i: number) => shapeOf({ id: 'ilot' + i, biome: KINDS[i % 5] })
@@ -21,22 +25,64 @@ export const isletShape = (i: number) => shapeOf({ id: 'ilot' + i, biome: KINDS[
 function modelIslets(): IsletModel[] {
   const rand = rng('ilots'), grounds = Array.from({ length: 10 }, (_, i) => ground(isletShape(i), 15, 48, 0.005))
   const routes = CREWS.flatMap((c, i) => c.steps.slice(1).map((to, k) => routeOf(c.steps[k].place, to.place, laneOf(i))))
-  const spots: [number, number][][] = grounds.map(() => [])
-  for (let i = 0; i < 520; i++) {
+  const spots: [number, number, number][][] = grounds.map(() => [])
+  for (let i = 0; i < 1100; i++) {
     const lon = rand() * 360 - 180, lat = Math.asin(rand() * 1.8 - 0.9) / DEG
+    const big = Math.abs(lat) > 16 ? rand() ** 5 * 0.24 : 0, size = 0.05 + rand() * 0.1 + big, wide = size / DEG / R // quelques-uns forment de vraies îles
     const red = Math.min(Math.abs(lon), 180 - Math.abs(lon)) * Math.cos(lat * DEG)
-    if (red < 5 || (Math.abs(lat) > 8.5 && Math.abs(lat) < 16)) continue
-    if (PLACES.some((p) => Math.hypot((p.lon - lon) * Math.cos(lat * DEG), p.lat - lat) < p.size * 1.6 + 1)) continue
-    if (routes.some((r) => r.some((p) => Math.hypot((p.lon - lon) * Math.cos(lat * DEG), p.lat - lat) < 1.5))) continue // la voie est libre pour les navires
-    spots[Math.abs(lat) > 45 ? 4 + 5 * (i % 2) : i % 10 === 4 || i % 10 === 9 ? 1 : i % 10].push([lon, lat])
+    if (red < 5 + wide || (Math.abs(lat) > 8.5 && Math.abs(lat) < 16)) continue
+    if (PLACES.some((p) => Math.hypot((p.lon - lon) * Math.cos(lat * DEG), p.lat - lat) < p.size * 1.6 + 0.4 + wide)) continue
+    if (LANDS.some((l) => Math.hypot(lonDelta(l.lon, lon) * Math.cos(lat * DEG), l.lat - lat) < l.size * 0.9 + wide)) continue
+    if (routes.some((r) => r.some((p) => Math.hypot((p.lon - lon) * Math.cos(lat * DEG), p.lat - lat) < 0.9 + wide))) continue // la voie est libre pour les navires
+    spots[Math.abs(lat) > 45 ? 4 + 5 * (i % 2) : i % 10 === 4 || i % 10 === 9 ? 1 : i % 10].push([lon, lat, size])
   }
   const o = new THREE.Object3D()
   return grounds.map(({ fine, coarse }, i) => {
     const matrix = new Float32Array(spots[i].length * 16)
-    spots[i].forEach(([lon, lat], j) => { orient(o, lon, lat, 0); o.rotateY(rand() * 6.3); o.scale.setScalar(0.05 + rand() * 0.1); o.updateMatrix(); o.matrix.toArray(matrix, j * 16) })
+    spots[i].forEach(([lon, lat, size], j) => { orient(o, lon, lat, 0); o.rotateY(rand() * 6.3); o.scale.setScalar(size); o.updateMatrix(); o.matrix.toArray(matrix, j * 16) })
     return { soil: raw(fine), coarse: Uint32Array.from(coarse.index!.array), matrix }
   })
 }
+
+/** Hauts-fonds : ils suivent chaque golfe et chaque île détachée. */
+function lagoon(shore: (x: number, z: number) => number, r: number, bend: number): Raw {
+  const rings = 60, segs = 200, width = 0.085 / r + 0.06, pos: number[] = [], d: number[] = [], idx: number[] = []
+  for (let i = 0; i <= rings; i++) for (let j = 0; j <= segs; j++) {
+    const a = (j / segs) * Math.PI * 2, q = (i / rings) * 1.12, x = Math.cos(a) * q, z = Math.sin(a) * q
+    pos.push(x, 0.0035 / r - q * q * bend, z); d.push(clamp(-shore(x, z) / width, -1, 1))
+    if (i < rings && j < segs) {
+      const k = i * (segs + 1) + j
+      idx.push(k, k + 1, k + segs + 2, k, k + segs + 2, k + segs + 1)
+    }
+  }
+  const keep = idx.flatMap((_, n) => (n % 3 ? [] : [idx.slice(n, n + 3)])).filter((f) => f.some((k) => d[k] > -0.3) && f.some((k) => d[k] < 1)).flat()
+  const g = new THREE.BufferGeometry()
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('aD', new THREE.Float32BufferAttribute(d, 1)); g.setIndex(keep)
+  return raw(g)
+}
+
+const WOOD: Partial<Record<Biome, [TreeKind, string[]]>> = {
+  plaine: ['feuillu', ['#4f9a3c', '#3f8a38', '#62a845']], jungle: ['feuillu', ['#2f7a35', '#276b30', '#3a8a3c']], neige: ['sapin', ['#8fb0a4', '#6f978a', '#a9c3ba']], desert: ['palmier', ['#5f9a45', '#4f8a3f']],
+}
+/** Forêts des grandes terres : des massifs et des clairières, jamais sur les pentes raides. */
+function woods(l: Land, shape: Shape, r: number, bend: number, flat: number): LandModel['trees'] {
+  const of = WOOD[l.biome]
+  if (!of) return null
+  const rand = rng('bois' + l.lon), o = new THREE.Object3D(), c = new THREE.Color(), matrix: number[] = [], color: number[] = [], most = Math.min(1500, l.size * 130) * (l.biome === 'desert' ? 0.15 : 1)
+  for (let n = 0; n < most * 9 && matrix.length < most * 16; n++) {
+    const a = rand() * Math.PI * 2, q = Math.sqrt(rand()), x = Math.cos(a) * q, z = Math.sin(a) * q, h = shape.h(x, z)
+    if (h < 0.04 || fbm(x * 6 + 9, z * 6) < 0.5 || Math.abs(shape.h(x + 0.02, z) - h) + Math.abs(shape.h(x, z + 0.02) - h) > 0.03) continue
+    const size = (0.02 + rand() * 0.014) / r
+    o.position.set(x, h * flat - q * q * bend - 0.001 / r, z); o.rotation.y = rand() * 6.3; o.scale.setScalar(size); o.updateMatrix()
+    matrix.push(...o.matrix.elements); color.push(...c.set(of[1][Math.floor(rand() * of[1].length)]).multiplyScalar(0.9 + rand() * 0.25).toArray())
+  }
+  return { kind: of[0], matrix: Float32Array.from(matrix), color: Float32Array.from(color) }
+}
+
+const modelLands = (): LandModel[] => LANDS.map((l, i) => {
+  const r = l.size * DEG * R, bend = r / (2 * R), flat = flatten(l), shape = landShape(l, i), { fine, coarse } = ground(shape, 84, 264, bend / flat)
+  return { soil: raw(fine), coarse: Uint32Array.from(coarse.index!.array), shallow: lagoon(shape.shore, r, bend), trees: woods(l, shape, r, bend, flat) }
+})
 
 function modelRedLine(): RedLineModel {
   const HALF = 850, CITY = 420, N = 2160, W = 116, half = 2.9, pos: number[] = [], hs: number[] = [], paint: number[] = [], idx: number[] = [], v = new THREE.Vector3(), nrm = new THREE.Vector3()
@@ -93,4 +139,4 @@ function modelRedLine(): RedLineModel {
   return { soil: raw(geo), rough: Uint32Array.from(rough) }
 }
 
-export const modelDecor = (): Decor => ({ red: modelRedLine(), islets: modelIslets(), routes: savedRoutes() })
+export const modelDecor = (): Decor => ({ red: modelRedLine(), islets: modelIslets(), lands: modelLands(), routes: savedRoutes() })

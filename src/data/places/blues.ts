@@ -1,7 +1,7 @@
 import type { Place } from '../types.ts'
 
 export const BLUES: Place[] = [
-  { id: 'dawn', name: 'Île de Dawn', sea: 'East Blue', biome: 'plaine', lon: 60, lat: 40, size: 2.3, prio: 1, ch: 1, pos: 'estimee',
+  { id: 'dawn', name: 'Île de Dawn', sea: 'East Blue', biome: 'plaine', lon: 168, lat: 34, size: 2.3, prio: 1, ch: 1, pos: 'repere',
     short: "L'île natale de Luffy : le paisible village de Fuchsia, la jungle du mont Corvo et, derrière ses murs, le royaume de Goa.",
     facts: [['Villages', 'Fuchsia, Goa, Gray Terminal'], ['Maire de Fuchsia', 'Woop Slap'], ['Natif', 'Luffy']],
     lore: [
@@ -11,21 +11,21 @@ export const BLUES: Place[] = [
       { ch: 585, title: "L'incendie du Gray Terminal", text: "Pour la visite d'un Dragon céleste, la noblesse de Goa fait brûler la décharge où survivent les exclus. Les révolutionnaires de Dragon en évacuent une partie. Sabo prend la mer et son bateau est détruit : ses frères le croient mort." },
       { ch: 1, title: 'Une ville triée', text: "Goa passe pour le plus beau royaume d'East Blue. Sa propreté repose sur la séparation : nobles au centre, déchets et pauvres hors des murs." },
     ] },
-  { id: 'shells', name: 'Shells Town', sea: 'East Blue', biome: 'forteresse', lon: 53, lat: 36, size: 1.3, prio: 2, ch: 2, pos: 'estimee', marine: true,
+  { id: 'shells', name: 'Shells Town', sea: 'East Blue', biome: 'forteresse', lon: 154, lat: 44.4, size: 1.3, prio: 2, ch: 2, pos: 'repere', marine: true,
     short: "Une ville dominée par la 153e base de la Marine et par la tyrannie du capitaine Morgan.",
     facts: [['Base', '153e division'], ['Rencontre', 'Roronoa Zoro']],
     lore: [
       { ch: 3, title: 'Le chasseur de pirates', text: "Zoro est attaché dans la cour pour avoir protégé la petite Rika du loup d'Helmeppo, le fils du capitaine. Il doit tenir un mois en échange de sa vie, mais Helmeppo n'a jamais eu l'intention de respecter l'accord." },
       { ch: 6, title: 'La chute de Morgan', text: "Luffy rend ses sabres à Zoro et bat Morgan « la Hache ». Les soldats jettent leurs armes de joie. Zoro devient le premier compagnon et Koby entre dans la Marine." },
     ] },
-  { id: 'shimotsuki', name: 'Village de Shimotsuki', sea: 'East Blue', biome: 'japon', lon: 67, lat: 33, size: 1.1, prio: 3, ch: 5, pos: 'estimee',
+  { id: 'shimotsuki', name: 'Village de Shimotsuki', sea: 'East Blue', biome: 'japon', lon: 137, lat: 53, size: 1.1, prio: 3, ch: 5, pos: 'estimee',
     short: "Le village où Zoro a appris le sabre et fait une promesse à son amie Kuina.",
     facts: [['Dojo', 'Isshin, tenu par Koshiro'], ['Natif', 'Roronoa Zoro']],
     lore: [
       { ch: 5, title: 'La promesse', text: "Zoro perd ses 2 001 duels contre Kuina. Ils jurent que l'un des deux deviendra le meilleur sabreur du monde. Kuina meurt le lendemain d'une chute et Zoro hérite de son sabre, le Wado Ichimonji." },
       { ch: 955, title: 'Un lien avec Wano', text: "Des habitants de Wano partis illégalement en mer, dont le forgeron Shimotsuki Kozaburo, se sont installés ici. L'art du sabre du village vient de là." },
     ] },
-  { id: 'orange', name: 'Orange Town', sea: 'East Blue', biome: 'ville', lon: 46, lat: 33, size: 1.2, prio: 2, ch: 8, pos: 'estimee',
+  { id: 'orange', name: 'Orange Town', sea: 'East Blue', biome: 'ville', lon: 117, lat: 33, size: 1.2, prio: 2, ch: 8, pos: 'estimee',
     short: "Une ville portuaire désertée par ses habitants, aux mains de Baggy le Clown.",
     facts: [['Maire', 'Boodle'], ['Occupant', 'Baggy']],
     lore: [
@@ -33,10 +33,10 @@ export const BLUES: Place[] = [
       { ch: 12, title: 'Chouchou', text: "Le chien Chouchou garde la boutique de son maître décédé, seul trésor qui lui reste. Quand les pirates la brûlent, Luffy récupère une boîte de croquettes et la lui rapporte." },
       { ch: 19, title: "L'ancien mousse de Roger", text: "Baggy a navigué avec Shanks quand ils étaient jeunes. Il lui reproche encore de lui avoir fait avaler son fruit du démon. Luffy l'envoie dans les airs, sans une partie de son corps." },
     ] },
-  { id: 'rare', name: 'Île des Animaux rares', sea: 'East Blue', biome: 'jungle', lon: 41.5, lat: 36, size: 0.9, prio: 3, ch: 22, pos: 'estimee',
+  { id: 'rare', name: 'Île des Animaux rares', sea: 'East Blue', biome: 'jungle', lon: 110, lat: 29, size: 0.9, prio: 3, ch: 22, pos: 'estimee',
     short: "Une forêt peuplée d'espèces hybrides, protégée par un homme coincé dans un coffre.",
     lore: [{ ch: 22, title: 'Gaimon', text: "Bloqué dans un coffre depuis vingt ans, Gaimon veille sur des trésors qu'il ne peut atteindre. Luffy découvre que les coffres sont vides. Gaimon choisit de rester pour défendre les animaux contre les braconniers." }] },
-  { id: 'syrup', name: 'Village de Sirop', sea: 'East Blue', biome: 'plaine', lon: 35, lat: 32, size: 1.4, prio: 2, ch: 23, pos: 'estimee',
+  { id: 'syrup', name: 'Village de Sirop', sea: 'East Blue', biome: 'plaine', lon: 97, lat: 31, size: 1.4, prio: 2, ch: 23, pos: 'estimee',
     short: "Un village tranquille des îles Gecko, patrie d'un menteur au grand cœur : Usopp.",
     facts: [['Archipel', 'Îles Gecko'], ['Natif', 'Usopp'], ['Navire obtenu', 'Vogue Merry', 41]],
     lore: [
@@ -44,7 +44,7 @@ export const BLUES: Place[] = [
       { ch: 26, title: 'Le plan de trois ans', text: "Le majordome Klahadoll est en réalité le capitaine Kuro, officiellement exécuté. Il compte tuer Kaya et hériter. Quand Usopp avertit le village, personne ne le croit." },
       { ch: 41, title: 'Le Vogue Merry', text: "Après la victoire, Usopp cache l'attaque aux villageois pour préserver leur paix. Kaya offre à l'équipage son premier vrai navire." },
     ] },
-  { id: 'baratie', name: 'Baratie', sea: 'East Blue', biome: 'navire', lon: 28.5, lat: 28.5, size: 0.8, prio: 2, ch: 43, pos: 'estimee',
+  { id: 'baratie', name: 'Baratie', sea: 'East Blue', biome: 'navire', lon: 72, lat: 27, size: 0.8, prio: 2, ch: 43, pos: 'estimee',
     short: "Le restaurant flottant où des cuisiniers aussi durs que des pirates servent quiconque a faim.",
     facts: [['Chef', 'Zeff « aux jambes rouges »'], ['Ancien second', 'Sanji', 68]],
     lore: [
@@ -52,7 +52,7 @@ export const BLUES: Place[] = [
       { ch: 57, title: 'Quatre-vingt-cinq jours', text: "Naufragés sur un rocher, Zeff donne toute la nourriture à l'enfant Sanji et sacrifie sa propre jambe. Le Baratie naît de leur rêve commun : ne laisser personne mourir de faim en mer." },
       { ch: 68, title: 'Les adieux', text: "Luffy brise l'armada de Krieg et son armure. Sanji part chercher All Blue, la mer légendaire où vivent tous les poissons du monde, et remercie Zeff en larmes." },
     ] },
-  { id: 'cocoyasi', name: 'Cocoyasi et Arlong Park', sea: 'East Blue', biome: 'plaine', lon: 22, lat: 25.5, size: 1.5, prio: 1, ch: 69, pos: 'estimee',
+  { id: 'cocoyasi', name: 'Cocoyasi et Arlong Park', sea: 'East Blue', biome: 'plaine', lon: 52, lat: 34, size: 1.5, prio: 1, ch: 69, pos: 'estimee',
     short: "Le village des mandariniers de Nami, rançonné par l'homme-poisson Arlong depuis son parc.",
     facts: [['Archipel', 'Îles Conomi'], ['Native', 'Nami (adoptive)'], ['Occupant', 'Arlong']],
     lore: [
@@ -70,7 +70,7 @@ export const BLUES: Place[] = [
       { ch: 99, title: "Le sourire sur l'échafaud", text: "Baggy va décapiter Luffy, qui sourit et annonce sa mort à ses amis. La foudre frappe l'échafaud. Smoker poursuit Luffy, mais un homme mystérieux l'arrête : Dragon." },
       { ch: 100, title: 'Le serment du tonneau', text: "En pleine tempête, l'équipage pose le pied sur un tonneau et chacun énonce son rêve avant d'entrer sur Grand Line." },
     ] },
-  { id: 'tequila', name: 'Tequila Wolf', sea: 'East Blue', biome: 'neige', lon: 98, lat: 47, size: 1.4, prio: 3, ch: 524, pos: 'estimee',
+  { id: 'tequila', name: 'Tequila Wolf', sea: 'East Blue', biome: 'neige', lon: 145, lat: 22, size: 1.4, prio: 3, ch: 524, pos: 'estimee',
     short: "Un pont immense en construction depuis sept cents ans, bâti par des prisonniers et des exclus.",
     lore: [{ ch: 524, title: 'Robin enchaînée', text: "Envoyée ici par Kuma, Robin est mise au travail. L'armée révolutionnaire la libère et l'emmène, car elle cherche depuis longtemps la « lumière de la révolution »." }] },
 

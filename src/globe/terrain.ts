@@ -6,8 +6,9 @@ import { layoutOf } from './layout.ts'
 import { createCanals } from './canals.ts'
 import { createLife } from './life.ts'
 import { bubbleMaterial, cloudMaterial, glassMaterial, paintMaterial, shallowMaterial, terrainMaterial } from './materials.ts'
-import { DEG, R, rng } from './math.ts'
-import { isletShape, type IsletModel, type RedLineModel } from './decor.ts'
+import { DEG, R, clamp, rng } from './math.ts'
+import { isletShape, type IsletModel, type LandModel, type RedLineModel } from './decor.ts'
+import { LANDS, flatten, landShape } from './lands.ts'
 import { createHolyLand } from './holyland.ts'
 import { SEABED, SKY, frameOf, modelIsland, orient, placeAltitude, type Model, type Raw } from './model.ts'
 import { riverMaterial } from './water.ts'
@@ -85,6 +86,29 @@ export function createIslets(): Layered & { fill(m: IsletModel[]): void } {
       m.receiveShadow = true
       g.add(m)
       swaps.push([m, geo, thin(geo, coarse)])
+    })
+  } }
+}
+
+/** Grandes terres sans nom des quatre mers : relief fin et forêts seulement pour celles que la caméra approche. */
+export function createLands() {
+  const group = new THREE.Group()
+  return { group, fill(models: LandModel[]) {
+    models.forEach(({ soil, coarse, shallow, trees }, i) => {
+      const l = LANDS[i], r = l.size * DEG * R, at = new THREE.Group(), lod = new THREE.LOD(), geo = solid(soil), look = terrainMaterial(landShape(l, i).look, clamp(l.size / 2.2, 1, 3.2))
+      orient(at, l.lon, l.lat, 0)
+      at.scale.setScalar(r)
+      for (const [g, from] of [[geo, 0], [thin(geo, coarse), r + 5]] as const) { const m = new THREE.Mesh(g, look); m.scale.y = flatten(l); m.receiveShadow = true; lod.addLevel(m, from) }
+      const sea = new THREE.Mesh(solid(shallow), shallowMaterial)
+      sea.renderOrder = 1
+      at.add(lod, sea)
+      if (trees?.color.length) {
+        const w = new THREE.InstancedMesh(plainTree(trees.kind), paintMaterial, trees.color.length / 3), forest = new THREE.LOD()
+        w.instanceMatrix = new THREE.InstancedBufferAttribute(trees.matrix, 16); w.instanceColor = new THREE.InstancedBufferAttribute(trees.color, 3)
+        forest.addLevel(w, 0); forest.addLevel(new THREE.Object3D(), r + 6)
+        at.add(forest)
+      }
+      group.add(at)
     })
   } }
 }

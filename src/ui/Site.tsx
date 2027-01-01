@@ -74,7 +74,7 @@ export function LegalPage({ onTab }: { onTab(tab: Tab): void }) {
       <ul className="steps">
         <li>{t("Le site est en accès libre, pour un usage personnel. Aucun compte n'est demandé.")}</li>
         <li>{t("Tu peux partager les liens des pages autant que tu veux. Les images et les extraits ne sont pas à nous : le site ne peut pas t'autoriser à les réutiliser.")}</li>
-        <li>{t("Les textes sont écrits avec soin et vérifiés, mais une erreur reste possible. Les positions marquées « estimées » sont une interprétation, pas une information officielle.")}</li>
+        <li>{t("Les textes sont écrits avec soin et vérifiés, mais une erreur reste possible. Les positions marquées « estimées » sont une interprétation, pas une information officielle. Les terres sans nom sont un décor : le monde compte plus de 170 pays et l'histoire n'en montre qu'une partie.")}</li>
         <li>{t("Le filtre anti-spoiler suit le chapitre que tu indiques. Il peut se tromper : préviens-nous si un texte en dit trop.")}</li>
         <li>{t("Le site peut changer, s'arrêter quelque temps ou fermer. Les liens vers d'autres sites mènent à des pages qui ne dépendent pas de nous.")}</li>
       </ul></section>
