@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { LANGS, lang, setLang, t, type Lang } from '../i18n/index.ts'
+import { LANGS, keepLang, lang, setLang, t, type Lang } from '../i18n/index.ts'
 import { Icon } from './Icon.tsx'
-import { introSeen } from './Intro.tsx'
 
 /** Choix de la langue, dans la barre du haut. */
 export function Tongue() {
@@ -19,4 +18,4 @@ export function Tongue() {
 }
 
 /** Les mêmes langues en boutons, pour l'accueil et les réglages. */
-export const Langs = () => <div className="langs" role="group" aria-label={t('Langue')}>{(Object.entries(LANGS) as [Lang, string][]).map(([id, name]) => <button key={id} type="button" lang={id} aria-pressed={lang === id} onClick={() => { introSeen(); setLang(id) }}>{name}</button>)}</div>
+export const Langs = ({ before }: { /** Juste avant que la page se recharge. */ before?(): void }) => <div className="langs" role="group" aria-label={t('Langue')}>{(Object.entries(LANGS) as [Lang, string][]).map(([id, name]) => <button key={id} type="button" lang={id} aria-pressed={lang === id} onClick={() => { if (id === lang) return keepLang(); before?.(); setLang(id) }}>{name}</button>)}</div>

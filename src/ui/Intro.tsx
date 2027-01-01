@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import { t } from '../i18n/index.ts'
+import { keepLang, langGuessed, t } from '../i18n/index.ts'
 import { Icon } from './Icon.tsx'
 import { Logo } from './Logo.tsx'
+import { Langs } from './Tongue.tsx'
 
 const KING = `${import.meta.env.BASE_URL}images/persos/roger-gold.webp`
 
@@ -20,7 +21,9 @@ const SHOTS = [2900, 4300, 3300]
 export function Intro({ music, onMusic, onShot, onDone }: { /** Musique permise par les réglages. */ music: boolean; /** Appelé pendant un clic : aucun navigateur n'accepte de son avant. */ onMusic(): void; /** Numéro du plan : le globe bouge avec le texte. */ onShot(n: number): void; onDone(): void }) {
   const [shot, setShot] = useState(-1), [leaving, setLeaving] = useState(false)
   const go = useRef<HTMLButtonElement>(null), end = shot >= SHOTS.length, gate = shot < 0
-  const begin = (loud: boolean) => { if (loud && music) onMusic(); setShot(0) }
+  /** Première visite : on demande la langue avant de commencer. Lancer ou passer l'intro confirme celle affichée. */
+  const [ask] = useState(langGuessed)
+  const begin = (loud: boolean) => { keepLang(); if (loud && music) onMusic(); setShot(0) }
   /** Un double clic ne doit pas avaler un plan. */
   const since = useRef(0), next = () => { if (performance.now() - since.current > 700) setShot(shot + 1) }
   useEffect(() => {
@@ -30,11 +33,11 @@ export function Intro({ music, onMusic, onShot, onDone }: { /** Musique permise 
     const id = setTimeout(() => setShot(shot + 1), SHOTS[shot])
     return () => clearTimeout(id)
   }, [shot, end, onShot])
-  const leave = () => { if (leaving) return; setLeaving(true); setTimeout(onDone, 480) }
+  const leave = () => { if (leaving) return; keepLang(); setLeaving(true); setTimeout(onDone, 480) }
   // Échap passe l'intro où que soit le curseur
   useEffect(() => { const key = (e: KeyboardEvent) => { if (e.key === 'Escape') leave() }; addEventListener('keydown', key); return () => removeEventListener('keydown', key) })
   return <div className={`opening shot-${Math.max(0, shot)}${leaving ? ' out' : ''}`} role="dialog" aria-modal="true" aria-label={t('Introduction')} onClick={() => (gate ? begin(true) : !end && next())}>
-    {gate && <div className="gate" key="gate"><p>{music ? t('Monte le son.') : t('Prêt à partir ?')}</p><button ref={go} className="primary" onClick={(e) => { e.stopPropagation(); begin(true) }}><Icon name="play" />{t("Lancer l'intro")}</button>{music && <button className="quiet" onClick={(e) => { e.stopPropagation(); begin(false) }}>{t('Sans musique')}</button>}</div>}
+    {gate && <div className="gate" key="gate">{ask && <div className="tongues" onClick={(e) => e.stopPropagation()}><b>{t('Ta langue ?')}</b><Langs /></div>}<p>{music ? t('Monte le son.') : t('Prêt à partir ?')}</p><button ref={go} className="primary" onClick={(e) => { e.stopPropagation(); begin(true) }}><Icon name="play" />{t("Lancer l'intro")}</button>{music && <button className="quiet" onClick={(e) => { e.stopPropagation(); begin(false) }}>{t('Sans musique')}</button>}</div>}
     {shot >= 0 && shot < 2 && <div className="king" key="king"><img src={KING} alt="" width="370" height="400" /></div>}
     {shot === 0 && <p key="a" className="line"><span>{t('Un homme a')}</span><span>{t('tout conquis.')}</span><small>{t('Gol D. Roger, le roi des pirates')}</small></p>}
     {shot === 1 && <p key="b" className="line"><span>{t('« Mon trésor ?')}</span><span>{t('Cherchez-le !')}</span><span>{t("J'ai tout laissé là-bas. »")}</span></p>}

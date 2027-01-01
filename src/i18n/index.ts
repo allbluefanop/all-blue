@@ -10,6 +10,9 @@ const known = (l: string | null | undefined): l is Lang => !!l && l in LANGS
 const read = () => { try { return localStorage.getItem(KEY) } catch { return null } }
 const wanted = typeof navigator === 'undefined' ? 'fr' : [read(), ...navigator.languages.map((l) => l.slice(0, 2))].find(known)
 export const lang: Lang = wanted ?? 'en'
+/** Le visiteur n'a encore rien choisi : la langue vient de son navigateur, ou de l'anglais par défaut. */
+export const langGuessed = () => !known(read())
+export const keepLang = (l: Lang = lang) => { try { localStorage.setItem(KEY, l) } catch { /* navigation privée */ } }
 
 let dict: Record<string, string> = {}
 /** Traduit un texte ; `{nom}` est remplacé par la valeur donnée. */
@@ -18,7 +21,7 @@ export const t = (fr: string, vars?: Record<string, string | number>) =>
 export const num = (n: number) => n.toLocaleString(lang)
 
 export function setLang(l: Lang) {
-  try { localStorage.setItem(KEY, l) } catch { /* navigation privée */ }
+  keepLang(l)
   location.reload()
 }
 

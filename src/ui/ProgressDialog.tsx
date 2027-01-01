@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { t } from '../i18n/index.ts'
 import { LATEST_CHAPTER, arcAt, episodeToChapter } from '../data/index.ts'
+import { introSeen } from './Intro.tsx'
 import { Langs } from './Tongue.tsx'
 import { Logo } from './Logo.tsx'
 import { limitOf, maxOf, type Progress } from './progress.ts'
@@ -28,7 +29,7 @@ export function ProgressDialog({ current, onDone }: { current: Progress | null; 
   return (
     <dialog ref={ref} className={`progress${current ? '' : ' welcome'}${leaving ? ' leaving' : ''}`} onCancel={(e) => { e.preventDefault(); if (current) onDone(null) }}>
       {!current && <div className="intro"><Logo as="h1" /><p>{t('Tout le monde de One Piece sur un globe : ses îles, son histoire et le voyage de la pire génération.')}</p>
-        <Langs /></div>}
+        <Langs before={introSeen} /></div>}
       <form onSubmit={(e) => { e.preventDefault(); finish(p) }}>
         <h2>{current ? t('Ma progression') : t('Où en es-tu ?')}</h2>
         <p>{t("Tout ce qui arrive plus tard dans l'histoire reste caché. Tu peux changer ce réglage à tout moment.")}</p>
