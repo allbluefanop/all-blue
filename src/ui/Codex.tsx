@@ -13,7 +13,7 @@ import { Icon } from './Icon.tsx'
 import { Lookup } from './Lookup.tsx'
 import { MusicPage } from './Music.tsx'
 import { Share } from './Share.tsx'
-import { ContactPage, CreditsPage, LegalPage, PrivacyPage } from './Site.tsx'
+import { Errata, ContactPage, CreditsPage, LegalPage, PrivacyPage } from './Site.tsx'
 import type { Spot } from './link.ts'
 import { FAMILIES, type Tab } from './tabs.ts'
 import { Face, PersonPage, roleOf } from './PersonPage.tsx'
@@ -77,6 +77,7 @@ export function Codex({ limit, spot, onSpot, onClose, onPlace }: { limit: number
         {family && <div className="tabs" role="tablist" aria-label={family.name}>{family.tabs.map(([id, name]) => <button key={id} role="tab" aria-selected={tab === id} onClick={() => turn(id)}>{name}</button>)}</div>}
       </header>
 
+      {tab === 'home' && <Errata onTab={turn} />}
       {tab === 'home' && <Lookup limit={limit} onGo={go}><NotebookStrip limit={limit} onTab={turn} /><Cover limit={limit} people={known.length} battles={seen(BATTLES).length} onOpen={turn} /></Lookup>}
       {tab === 'history' && <History {...{ limit, Go }} onWho={visit} />}
       {(tab === 'story' || tab === 'crews' || tab === 'dossiers' || tab === 'peoples') && <Files key={tab} kind={tab} {...{ limit, Go }} onWho={visit} onFight={fightAt} open={file} onOpen={setFile} />}
@@ -106,6 +107,7 @@ export function Codex({ limit, spot, onSpot, onClose, onPlace }: { limit: number
       {tab === 'music' && <MusicPage limit={limit} />}
       {tab === 'battles' && !bout && <BattleList limit={limit} onOpen={setFight} />}
       {tab === 'battles' && bout && <BattlePage key={bout.id} b={bout} {...{ limit, Go }} onOpen={setFight} onBack={() => setFight(null)} onWho={visit} />}
+      {family && !family.tabs.some(([id]) => id === 'contact') && <Errata onTab={turn} />}
     </dialog>
   )
 }

@@ -45,6 +45,7 @@ export function ProgressDialog({ current, onDone }: { current: Progress | null; 
         <button className="primary">{current ? t('Enregistrer') : t('Prendre la mer')}</button>
         <button type="button" className="quiet" onClick={() => finish({ medium: 'manga', value: LATEST_CHAPTER })}>{t('Je suis à jour, tout afficher')}</button>
         {current && <button type="button" className="quiet" onClick={() => onDone(null)}>{t('Annuler')}</button>}
+        {!current && <p className="legal notice">{t('Il peut y avoir des erreurs : merci de les signaler depuis la page Contact.')}</p>}
         {!current && <p className="legal">{t('Site de fan, gratuit et non officiel. One Piece © Eiichiro Oda / Shueisha, Toei Animation.')}</p>}
       </form>
     </dialog>

@@ -544,7 +544,7 @@ details.legal { margin-top: 12px; } .legal summary { cursor: pointer; font-weigh
   .welcome form { padding: 16px 18px; gap: 10px; } .welcome h2 { font-size: 1.5rem; } .progress .primary { min-height: 54px; } .num input { height: 50px; }
 }
 @media (max-width: 599px), (max-width: 759px) and (min-height: 501px) { .welcome { align-content: safe end; } }
-@media (max-width: 759px) and (max-height: 760px) { .welcome .logo { flex-direction: row; gap: .3em; font-size: 12.5vw; } .intro > p, .welcome form > p:not(.arc-hint) { display: none; } }
+@media (max-width: 759px) and (max-height: 760px) { .welcome .logo { flex-direction: row; gap: .3em; font-size: 12.5vw; } .intro > p, .welcome form > p:not(.arc-hint, .notice) { display: none; } }
 @keyframes slide-u { from { transform: translateY(100%); } }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important; } }
 
@@ -614,4 +614,5 @@ details.legal { margin-top: 12px; } .legal summary { cursor: pointer; font-weigh
   .sheet { width: min(440px, 50vw); } .has-sheet :is(.zoom, .timeline) { right: calc(min(440px, 50vw) + 14px); } .top { left: 14px; right: 14px; gap: 10px; } .zoom { right: 14px; }
   .log { left: 14px; right: 70px; bottom: calc(102px + var(--safe-b)); } .eyecatch { display: flex; align-items: center; } .eyecatch strong, .telling .eyecatch strong { margin: 0; padding: 2px 18px 5px; font-size: 1.3rem; } .story figure { flex-basis: 150px; } .story figure img { min-height: 0; } .tell { padding: 8px 14px; max-height: 25dvh; align-content: start; } .typed { font-size: 1rem; line-height: 1.4; } .song { display: none; } .helm { margin-top: 5px; } .helm button { height: 44px; }
 }
+.errata { max-width: 1180px; margin: 0 auto 22px; padding: 12px 18px; background: var(--paper-2); border-left: 8px solid var(--straw); font-size: .96rem; }
 .report { margin-top: 26px; padding-top: 14px; border-top: 1px solid #140f1f2e; } .report button { padding: 8px 0; font-size: .92rem; font-weight: 700; color: var(--soft); text-decoration: underline; text-underline-offset: 3px; } .report button:hover { color: var(--ink); }

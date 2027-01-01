@@ -124,6 +124,9 @@ export function CreditsPage() {
   </div>
 }
 
+/** Le site est fait par un fan : on le dit, et on demande de signaler les erreurs. */
+export const Errata = ({ onTab }: { onTab(tab: Tab): void }) => <p className="errata"><span>{t("Il reste sûrement des erreurs. Si tu en vois une, merci de nous la signaler : elle sera corrigée.")}</span> <button type="button" className="link" onClick={() => onTab('contact')}>{t('Signaler une erreur')}</button></p>
+
 /** Pied des panneaux : les pages du site à un clic. */
 export const SiteLinks = ({ onTab }: { onTab(tab: Tab): void }) => <nav className="site-links" aria-label={t('Le site')}>
   {([['contact', t('Contact et retrait d’image')], ['legal', t('Mentions légales')], ['privacy', t('Vie privée')], ['credits', t('Crédits')]] as [Tab, string][]).map(([id, name]) => <button key={id} onClick={() => onTab(id)}>{name}<Icon name="on" size={16} /></button>)}

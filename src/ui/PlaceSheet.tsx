@@ -75,7 +75,7 @@ export function PlaceSheet({ place, limit, onClose, onWho, onJump, onReport }: {
               {noteOf(s, limit) && <em>{s.note}</em>}
             </button></li>)}
         </ul></section>}
-        <p className="report"><button onClick={onReport}>{t('Signaler une erreur ou une image')}</button></p>
+        <p className="report">{t("Il reste sûrement des erreurs. Si tu en vois une, merci de nous la signaler : elle sera corrigée.")}<br /><button onClick={onReport}>{t('Signaler une erreur ou une image')}</button></p>
       </div>
       </div>
     </aside>

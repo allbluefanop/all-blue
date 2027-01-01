@@ -18,6 +18,8 @@ Site de fan non officiel et gratuit : un globe 3D, le lore de chaque lieu et les
 
 Projet vibecodé : idée et choix par ImSamatito, code, modèles 3D et textes produits avec une IA (Claude Code).
 
+Il reste sûrement des erreurs : merci de les signaler depuis la [page Contact](https://allbluefanop.github.io/all-blue/#livre/contact).
+
 One Piece © Eiichiro Oda / Shueisha, Toei Animation. Contact et retrait d'image : [page Contact](https://allbluefanop.github.io/all-blue/#livre/contact).
 
 ## Lancer le projet
