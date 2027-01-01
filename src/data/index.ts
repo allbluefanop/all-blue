@@ -11,3 +11,5 @@ export * from './poneglyphs.ts'
 
 export const PLACES: Place[] = [...BLUES, ...PARADISE, ...NEW_WORLD, ...HORS_SERIE]
 export const PLACE = new Map(PLACES.map((p) => [p.id, p]))
+/** Le nom d'un lieu tel que le connaît un lecteur arrivé au chapitre `limit`. */
+export const placeName = (p: Place, limit: number) => (p.known && limit < p.known[0] ? p.known[1] : p.name)

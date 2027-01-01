@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { ARCS, PLACES } from '../data/index.ts'
+import { ARCS, PLACES, placeName } from '../data/index.ts'
 import { BATTLES } from '../data/battles.ts'
 import { DOSSIERS } from '../data/dossiers.ts'
 import { NEWS } from '../data/news.ts'
@@ -51,7 +51,7 @@ export function NewsPage({ limit, onGo, onTab, onPlace }: Doors) {
   const people = fresh(PEOPLE).sort((x, y) => +!!y.sheet - +!!x.sheet || +!!y.img - +!!x.img), wanted = from === undefined ? [] : PEOPLE.filter((p) => p.ch <= from && noticesOf(p, limit).some((n) => n.dated && n.ch > from))
   const rows: [string, { id: string; name: string; go(): void }[]][] = [
     [t('Arcs du récit'), from === undefined ? [] : ARCS.filter((a) => a.ch[0] > from && a.ch[0] <= limit).map((a) => ({ id: a.id, name: a.name, go: () => onGo('story', a.id) }))],
-    [t('Lieux du globe'), fresh(PLACES).map((p) => ({ id: p.id, name: p.name, go: () => onPlace(p.id) }))],
+    [t('Lieux du globe'), fresh(PLACES).map((p) => ({ id: p.id, name: placeName(p, limit), go: () => onPlace(p.id) }))],
     [t('Batailles'), fresh(BATTLES).map((x) => ({ id: x.id, name: x.title, go: () => onGo('battles', x.id) }))],
     [t('Dossiers'), fresh(DOSSIERS).map((x) => ({ id: x.id, name: x.title, go: () => onGo('dossiers', x.id) }))],
     [t('Dossiers complétés'), from === undefined ? [] : DOSSIERS.filter((d) => d.ch <= from && fresh(d.parts).length).map((d) => ({ id: d.id, name: d.title, go: () => onGo('dossiers', d.id) }))],

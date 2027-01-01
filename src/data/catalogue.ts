@@ -242,7 +242,7 @@ export const WORDS: Word[] = [
   { kind: "tool", ch: 498, name: "Revêtement", text: "Une résine de Sabaody qui entoure le navire d'une bulle pour naviguer sous l'eau." },
   { kind: "tool", ch: 508, name: "Pacifista", text: "Un cyborg de combat à l'image de Kuma, qui tire des lasers. Il coûte le prix d'un navire de guerre." },
   { kind: "tool", ch: 698, name: "SMILE", text: "Les fruits artificiels de César, vendus à Kaido.", more: [{ ch: 943, text: "Un sur dix donne un pouvoir animal, les autres ne laissent que le rire." }] },
-  { kind: "tool", ch: 818, name: "Road Ponéglyphe", text: "L'une des quatre pierres rouges qui, ensemble, donnent la position de Laugh Tale." },
+  { kind: "tool", ch: 818, name: "Road Ponéglyphe", text: "L'une des quatre pierres rouges qui, ensemble, donnent la position de la dernière île." },
   { kind: "body", ch: 387, name: "Gear Second", text: "Luffy accélère son sang en pompant dans ses jambes. Plus vite, plus fort, et plus usant." },
   { kind: "body", ch: 421, name: "Gear Third", text: "Luffy gonfle ses os d'air pour frapper avec un membre de géant." },
   { kind: "body", ch: 784, name: "Gear Fourth", text: "Luffy gonfle ses muscles et les couvre de Haki. Ensuite, il reste dix minutes sans Haki.", more: [{ ch: 895, text: "Trois formes connues : Boundman, Tankman, Snakeman." }] },

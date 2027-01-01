@@ -13,7 +13,7 @@ export const PARADISE: Place[] = [
     facts: [['Gardien', 'Crocus'], ['Résidente', 'Laboon']],
     lore: [
       { ch: 103, title: 'La baleine et la promesse', text: "Depuis cinquante ans, Laboon se jette contre Red Line en attendant un équipage qui avait promis de revenir. Luffy lui peint son drapeau sur le front et promet un nouveau duel." },
-      { ch: 105, title: 'Le Log Pose', text: "Crocus explique que les boussoles ne servent à rien ici. Il faut suivre le magnétisme d'île en île. Au bout du chemin se trouve Laugh Tale." },
+      { ch: 105, title: 'Le Log Pose', text: "Crocus explique que les boussoles ne servent à rien ici. Il faut suivre le magnétisme d'île en île. Au bout du chemin se trouve Raftel." },
       { ch: 486, title: "L'équipage attendu", text: "Les pirates de Rumbar sont morts en mer. Il ne reste que Brook, squelette vivant, qui compte tenir la promesse." },
       { ch: 506, title: 'Le médecin de Roger', text: "Crocus a passé trois ans à bord avec Roger pour soulager sa maladie, tout en cherchant l'équipage de Laboon." },
     ] },

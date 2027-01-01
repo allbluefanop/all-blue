@@ -86,7 +86,7 @@ export const DOSSIERS: Dossier[] = [
   { id: 'poneglyphes', ch: 202, title: 'Les Ponéglyphes', intro: 'Des blocs de pierre que rien ne peut briser, gravés dans une écriture presque oubliée.', img: { src: 'hist/301.webp', alt: 'Nico Robin', ep: 301, ch: 420 }, parts: [
       { ch: 202, title: 'Une écriture interdite', text: "Les lire est un crime. Robin est l'une des dernières personnes au monde à en être capable." },
       { ch: 301, title: 'Plusieurs sortes de pierres', text: "Certaines racontent, d'autres indiquent où trouver les suivantes. Mises bout à bout, elles forment le vrai Ponéglyphe historique, celui du siècle oublié." },
-      { ch: 818, title: 'Les quatre pierres rouges', text: 'Les Road Ponéglyphes donnent chacun un point. Au croisement des quatre se trouve Laugh Tale.', img: { src: 'hist/770.webp', alt: 'Un Ponéglyphe et la silhouette des Kozuki', ep: 770 } },
+      { ch: 818, title: 'Les quatre pierres rouges', text: 'Les Road Ponéglyphes donnent chacun un point. Au croisement des quatre se trouve la dernière île.', img: { src: 'hist/770.webp', alt: 'Un Ponéglyphe et la silhouette des Kozuki', ep: 770 } },
       { ch: 818, title: 'Le clan Kozuki', text: "Ce sont des tailleurs de pierre de Wano qui les ont gravés, il y a huit cents ans. Le savoir s'est transmis de père en fils jusqu'à Oden, qui n'a pas eu le temps de l'enseigner à son fils." },
       { ch: 820, title: "Des copies suffisent", text: "On peut décalquer un Ponéglyphe sur du papier. Un équipage n'a donc pas besoin de garder la pierre, seulement d'arriver jusqu'à elle." },
       { ch: 850, title: "Une trentaine dans le monde", text: "Tamago, chez Big Mom, en compte environ trente. Neuf racontent la véritable histoire. Quatre sont rouges et mènent à la dernière île. Beaucoup n'ont encore jamais été montrées." },
@@ -220,7 +220,7 @@ export const DOSSIERS: Dossier[] = [
       { ch: 498, title: "Un sous-marin", text: "Law navigue sous l'eau. À Marineford, son Polar Tang remonte au milieu de la bataille pour emporter Luffy et Jinbe mourants." },
       { ch: 827, title: "Le navire qui chante", text: "Le Queen Mama Chanter de Big Mom est vivant. Elle a mis une âme dedans, comme dans tout ce qui l'entoure." },
     ] },
-  { id: 'laughtale', ch: 1, title: "Le One Piece et Laugh Tale", intro: "Un trésor que presque personne n'a vu, sur une île qu'aucune boussole n'indique. Voici tout ce que l'histoire en a dit.", img: im(968, 'Roger éclate de rire', 967), parts: [
+  { id: 'laughtale', ch: 1, title: "Le One Piece et la dernière île", intro: "Un trésor que presque personne n'a vu, sur une île qu'aucune boussole n'indique. Voici tout ce que l'histoire en a dit.", img: im(968, 'Roger éclate de rire', 967), parts: [
       { ch: 1, title: "La phrase", text: "Roger annonce avant de mourir qu'il a tout laissé quelque part. Personne ne sait ce que c'est." },
       { ch: 301, title: "Un message à Skypiea", text: "Robin trouve une ligne gravée par Roger près de la cloche d'or. Il y dit avoir guidé ce texte jusqu'au bout du monde." },
       { ch: 507, title: "Rayleigh ne dira rien", text: "Le second de Roger propose de raconter. Luffy refuse net : si on lui dit où est le trésor, il arrête d'être pirate." },

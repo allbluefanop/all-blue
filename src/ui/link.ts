@@ -1,5 +1,5 @@
 import { BATTLES } from '../data/battles.ts'
-import { PLACE } from '../data/index.ts'
+import { PLACE, placeName } from '../data/index.ts'
 import { SHELVES } from './Chronicle.tsx'
 import { TAB_IDS, type Tab } from './tabs.ts'
 import { split } from './Compare.tsx'
@@ -27,7 +27,7 @@ export const write = (r: Route) => (!r ? '' : 'place' in r ? `#ile/${r.place}` :
 /** Le chapitre où la page se dévoile, et son titre. */
 export function entry(r: Route): { ch: number; title(limit: number): string } | undefined {
   if (!r) return
-  if ('place' in r) { const p = PLACE.get(r.place); return p && { ch: p.ch, title: () => p.name } }
+  if ('place' in r) { const p = PLACE.get(r.place); return p && { ch: p.ch, title: (limit) => placeName(p, limit) } }
   const { tab, id } = r.book
   if (!id) return
   if (tab === 'compare') { const [a, b] = split(id); return a && b && { ch: Math.max(a.ch, b.ch), title: (limit) => `${nameOf(a, limit)} · ${nameOf(b, limit)}` } }

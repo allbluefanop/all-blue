@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { t } from '../i18n/index.ts'
 import { DEPTH } from '../data/depth.ts'
-import { CREWS, stonesAt, type Place } from '../data/index.ts'
+import { CREWS, placeName, stonesAt, type Place } from '../data/index.ts'
 import { IMAGES, creditOf } from '../data/images.ts'
 import { PEOPLE } from '../data/people.ts'
 import { BY_FACE, PERSON } from './family.ts'
@@ -11,7 +11,7 @@ import { Share } from './Share.tsx'
 
 export function PlaceSheet({ place, limit, onClose, onWho, onJump, onReport }: { place: Place; limit: number; onClose(): void; onWho(id: string): void; onJump(ch: number, crew: string): void; onReport(): void }) {
   const [more, setMore] = useState(false)
-  const ref = useRef<HTMLElement>(null)
+  const ref = useRef<HTMLElement>(null), name = placeName(place, limit)
   useEffect(() => { ref.current?.focus({ preventScroll: true }) }, [])
 
   const lore = place.lore.filter((l) => l.ch <= limit).sort((a, b) => a.ch - b.ch)
@@ -28,14 +28,14 @@ export function PlaceSheet({ place, limit, onClose, onWho, onJump, onReport }: {
   const [hero, ...others] = images
   const shot = (i: (typeof images)[number]) => <figure key={i.src} className={i.ep ? '' : 'film'}><img src={base + i.src} alt={i.alt} loading="lazy" /><figcaption><b>{i.alt}</b>{creditOf(i)}</figcaption></figure>
   return (
-    <aside className={`sheet${hero?.ep ? ' has-hero' : ''}`} ref={ref} tabIndex={-1} aria-label={place.name} data-sea={place.sea} onKeyDown={(e) => e.key === 'Escape' && onClose()}>
+    <aside className={`sheet${hero?.ep ? ' has-hero' : ''}`} ref={ref} tabIndex={-1} aria-label={name} data-sea={place.sea} onKeyDown={(e) => e.key === 'Escape' && onClose()}>
       <Share />
       <button className="icon" onClick={onClose} aria-label={t('Fermer')}><Icon name="close" /></button>
       <div className="scroll">
       <header>
         {hero?.ep && <img className="hero" src={base + hero.src} alt={hero.alt} />}
         <div className="title"><p className="where">{t(place.sea)}{place.level && ` · ${place.level.label}`}</p>
-        <h2 style={{ '--fit': Math.min(1, 13 / Math.max(...place.name.split(' ').map((w) => w.length), place.name.length * 0.55)) } as React.CSSProperties}>{place.name}</h2></div>
+        <h2 style={{ '--fit': Math.min(1, 13 / Math.max(...name.split(' ').map((w) => w.length), name.length * 0.55)) } as React.CSSProperties}>{name}</h2></div>
       </header>
       <div className="body">
         {hero?.ep && <p className="credit">{hero.alt}. {creditOf(hero)}</p>}

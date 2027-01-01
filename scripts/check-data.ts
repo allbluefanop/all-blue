@@ -80,6 +80,13 @@ for (const c of CREWS) {
     for (const [ch] of [...t.story, ...(t.mer ? [t.mer] : [])]) if (ch > LATEST_CHAPTER) fail(`récit trop tardif : ${c.id} ${k}`)
   }
 }
+// « Laugh Tale » est une révélation du chapitre 967 : aucun texte plus ancien ne doit le dire
+const early = (x: unknown, ch: number, at: string): void => {
+  if (typeof x === 'string') { if (ch < 967 && /Laugh ?Tale/.test(x)) fail(`nom révélé trop tôt : ${at} « ${x.slice(0, 60)} »`) }
+  else if (Array.isArray(x)) for (const y of x) early(y, typeof x[0] === 'number' ? x[0] : ch, at)
+  else if (x && typeof x === 'object') { const o = x as Record<string, unknown>, c = typeof o.ch === 'number' ? o.ch : ch; for (const k in o) if (!['name', 'known', 'id'].includes(k) || (k === 'name' && !o.known)) early(o[k], c, `${at} ${o.id ?? ''}`) }
+}
+for (const [at, list] of Object.entries({ PLACES, DOSSIERS, FACTIONS, WORDS, QUESTIONS, CHARACTERS, BATTLES, HISTORY, TALES, DEPTH })) early(list, 0, at)
 // Un voyage ne se tait jamais, quelle que soit la progression du visiteur, et ne raconte rien de plus tardif
 for (const c of CREWS) for (let limit = c.ch; limit <= LATEST_CHAPTER; limit++) for (const step of knownSteps(c, limit)) for (const sailing of [true, false]) for (const mode of ['short', 'full'] as const) {
   const pages = pagesOf(c, { step, sailing }, limit, mode), at = `${c.id} ${step.place}@${step.ch}, chapitre ${limit}, ${mode}${sailing ? ', en mer' : ''}`

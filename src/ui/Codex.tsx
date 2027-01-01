@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { GROUPS } from '../data/cast.ts'
 import { BATTLES } from '../data/battles.ts'
-import { PLACE } from '../data/index.ts'
+import { PLACE, placeName } from '../data/index.ts'
 import { t } from '../i18n/index.ts'
 import { BattleList, BattlePage } from './Battles.tsx'
 import { Catalogue } from './Catalogue.tsx'
@@ -50,7 +50,7 @@ export function Codex({ limit, spot, onSpot, onClose, onPlace }: { limit: number
   useEffect(() => { ref.current?.scrollTo(0, 0) }, [tab, who, file, fight])
   useEffect(() => { const row = ref.current?.querySelector('.tabs'), on = row?.querySelector<HTMLElement>('[aria-selected="true"]'); if (row && on) row.scrollLeft = on.offsetLeft - row.clientWidth / 2 + on.clientWidth / 2 }, [tab])
 
-  const Go = ({ id }: { id?: string }) => { const p = id && PLACE.get(id); return p && p.ch <= limit ? <button className="go-place" onClick={() => onPlace(p.id)}><Icon name="globe" size={18} />{p.name}</button> : null }
+  const Go = ({ id }: { id?: string }) => { const p = id && PLACE.get(id); return p && p.ch <= limit ? <button className="go-place" onClick={() => onPlace(p.id)}><Icon name="globe" size={18} />{placeName(p, limit)}</button> : null }
   const seen = <T extends { ch: number }>(l: readonly T[]) => l.filter((x) => x.ch <= limit)
   const visit = (id: string) => { setTab('people'); setTrail((l) => [...(tab === 'people' ? l : []), id]) }
   const back = () => setTrail((l) => l.slice(0, -1))

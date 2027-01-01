@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { t } from '../i18n/index.ts'
-import { CREWS, PLACES } from '../data/index.ts'
+import { CREWS, PLACES, placeName } from '../data/index.ts'
 import { Icon } from './Icon.tsx'
 import { Face, roleOf } from './PersonPage.tsx'
 import { PEOPLE, PERSON, nameOf, plain } from './family.ts'
@@ -14,7 +14,7 @@ export function Search({ limit, horsSerie, onPick, onWho }: { limit: number; hor
   const [q, setQ] = useState('')
   const [open, setOpen] = useState(false)
   const results = useMemo(() => {
-    const k = plain(q.trim()), visible = PLACES.filter((p) => p.ch <= limit && (horsSerie || !p.horsSerie))
+    const k = plain(q.trim()), visible = PLACES.filter((p) => p.ch <= limit && (horsSerie || !p.horsSerie)).map((p) => (p.known ? { ...p, name: placeName(p, limit) } : p))
     if (!k) return visible.filter((p) => p.prio === 1).slice(0, 30).map((p): Hit => ({ id: p.id, name: p.name, why: t(p.sea), rank: 0 }))
     const out: Hit[] = []
     for (const p of visible) {

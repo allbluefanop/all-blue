@@ -2,7 +2,7 @@ import * as THREE from 'three'
 import { Line2 } from 'three/addons/lines/Line2.js'
 import { LineGeometry } from 'three/addons/lines/LineGeometry.js'
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js'
-import { CREWS, PLACE, PLACES, stonesAt, type Crew, type Place, type Step } from '../data/index.ts'
+import { CREWS, PLACE, PLACES, placeName, stonesAt, type Crew, type Place, type Step } from '../data/index.ts'
 import { GlobeCamera } from './camera.ts'
 import type { Mood } from '../sound.ts'
 import { DEG, R, clamp, lerp, smooth, toVec } from './math.ts'
@@ -176,6 +176,7 @@ export class Globe {
     const known = stonesAt(s.limit)
     for (const m of this.markers) {
       const p = m.place
+      if (p.known) m.el.lastElementChild!.textContent = placeName(p, s.limit)
       m.shown = p.ch <= s.limit && (!p.horsSerie || s.layers.horsSerie)
       if (m.island && !m.shown) m.island.group.visible = false
       const stones = known.filter((g) => g.place === p.id), red = stones.some((g) => g.kind === 'road')

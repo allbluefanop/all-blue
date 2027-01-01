@@ -1,4 +1,4 @@
-import { ARCS, PLACES } from '../data/index.ts'
+import { ARCS, PLACES, placeName } from '../data/index.ts'
 import { LATEST_CHAPTER, episodeToChapter } from '../data/arcs.ts'
 import { BATTLES } from '../data/battles.ts'
 import { WEAPONS, WORDS } from '../data/catalogue.ts'
@@ -92,7 +92,7 @@ export function makeRound(theme: Pick, level: Level, limit: number, seed: string
   const stars = () => slice(0, [0.07, 0.15, 0.2, 0.25, 0.45][L - 1])
   const who = (p: Person): Option => ({ label: nameOf(p, limit), face: L < 4 && p.img ? p : undefined }), bare = (p: Person): Option => ({ label: nameOf(p, limit) })
   const page = (p: Person) => ({ tab: 'people' as const, id: p.id })
-  const allPlaces = PLACES.filter((p) => p.ch <= limit && !p.horsSerie), places = () => { const l = allPlaces.filter((p) => (L === 1 ? p.prio <= 1 : L === 2 ? p.prio <= 2 : L === 3 ? p.prio >= 2 : p.prio >= 3)); return l.length > 5 ? l : allPlaces }
+  const allPlaces = PLACES.filter((p) => p.ch <= limit && !p.horsSerie).map((p) => (p.known ? { ...p, name: placeName(p, limit) } : p)), places = () => { const l = allPlaces.filter((p) => (L === 1 ? p.prio <= 1 : L === 2 ? p.prio <= 2 : L === 3 ? p.prio >= 2 : p.prio >= 3)); return l.length > 5 ? l : allPlaces }
   const fruits = items('fruits', limit), arcs = ARCS.filter((a) => a.ch[1] <= limit), names = (p: Person) => [p.full, ...(p.names ?? []).map(([, n]) => n), ...(p.aka ?? [])]
   const secret = (text: string, p: Person) => names(p).every((n) => hides(text, n))
   /** Des proches d'abord : même camp et même genre rendent le choix plus dur. */

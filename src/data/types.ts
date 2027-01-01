@@ -13,6 +13,8 @@ export interface Lore { ch: number; title: string; text: string }
 export interface Place {
   id: string
   name: string
+  /** Nom connu du lecteur avant le chapitre donné, quand le vrai est une révélation. */
+  known?: [before: number, name: string]
   sea: Sea
   biome: Biome
   lon: number

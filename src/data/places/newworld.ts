@@ -58,7 +58,7 @@ export const NEW_WORLD: Place[] = [
     facts: [['Porteur', 'Zunesha'], ['Duché', 'Mokomo'], ['Souverains', 'Inuarashi et Nekomamushi'], ['Position', 'Mobile']],
     lore: [
       { ch: 810, title: 'Le silence des Minks', text: "Jack ravage le duché pour trouver le ninja Raizo. Les Minks se laissent torturer et jurent ne pas le connaître. Raizo était bien là : ils n'ont jamais trahi." },
-      { ch: 818, title: 'Le chemin de Laugh Tale', text: "Inuarashi et Nekomamushi, anciens compagnons d'Oden, expliquent le rôle des quatre Road Ponéglyphes. Une grande alliance se forme contre Kaido." },
+      { ch: 818, title: 'Le chemin de la dernière île', text: "Inuarashi et Nekomamushi, anciens compagnons d'Oden, expliquent le rôle des quatre Road Ponéglyphes. Une grande alliance se forme contre Kaido." },
       { ch: 821, title: "L'ordre donné à l'éléphant", text: "Zunesha marche en punition d'un crime ancien. Momonosuke peut lui parler. Sur son ordre, il balaie la flotte de Jack." },
       { ch: 1043, title: 'Le compagnon de Joy Boy', text: "Au large de Wano, Zunesha entend les tambours de la libération et reconnaît le retour de Joy Boy." },
       { ch: 1056, title: 'La relève', text: "Inuarashi et Nekomamushi restent à Wano auprès de Momonosuke et désignent Carrot pour gouverner le duché." },
@@ -106,7 +106,7 @@ export const NEW_WORLD: Place[] = [
     lore: [
       { ch: 909, title: 'Un pays en costume', text: "Zoro, Usopp, Robin et Franky vivent cachés sous de fausses identités. L'eau est empoisonnée par les usines d'armes et le peuple a faim." },
       { ch: 943, title: 'Les rires de Yasu', text: "À Ebisu, les habitants rient de tout. Ils ont mangé des fruits SMILE ratés et ne peuvent plus exprimer autre chose, même devant l'exécution de Yasuie." },
-      { ch: 964, title: 'Oden en mer', text: "Kozuki Oden rejoint Barbe Blanche puis Roger. Il lit et écrit la langue des Ponéglyphes et accompagne Roger jusqu'à Laugh Tale." },
+      { ch: 964, title: 'Oden en mer', text: "Kozuki Oden rejoint Barbe Blanche puis Roger. Il lit et écrit la langue des Ponéglyphes et accompagne Roger jusqu'à la dernière île." },
       { ch: 972, title: "Une heure dans l'huile", text: "Trompé par Orochi et Kaido, Oden porte neuf fidèles au-dessus de l'huile bouillante. Il tient l'heure promise. On le tue quand même. Toki envoie son fils vingt ans dans le futur." },
       { ch: 1049, title: 'La chute du dragon', text: "Luffy abat Kaido d'un poing grand comme une île et l'envoie dans le magma, où Law et Kid ont déjà précipité Big Mom. Momonosuke pose Onigashima en douceur." },
       { ch: 1053, title: 'De nouveaux Empereurs', text: "Kaido et Big Mom tombés, Luffy et Baggy sont déclarés Empereurs aux côtés de Shanks et Barbe Noire." },
@@ -171,7 +171,7 @@ export const NEW_WORLD: Place[] = [
   { id: 'lodestar', name: 'Île de Lodestar', sea: 'Nouveau Monde', biome: 'roche', lon: -20, lat: -2, size: 1, prio: 2, ch: 967, pos: 'repere',
     short: "La dernière île indiquée par le Log Pose. On la croyait la fin du voyage.",
     lore: [{ ch: 967, title: 'Encore une île', text: "Roger atteint Lodestar et comprend que la route n'est pas finie. Il faut les quatre Road Ponéglyphes pour trouver la dernière île." }] },
-  { id: 'laughtale', name: 'Laugh Tale', sea: 'Nouveau Monde', biome: 'brume', lon: -12, lat: 3.5, size: 1.7, prio: 1, ch: 105, pos: 'estimee',
+  { id: 'laughtale', name: 'Laugh Tale', known: [967, 'Raftel'], sea: 'Nouveau Monde', biome: 'brume', lon: -12, lat: 3.5, size: 1.7, prio: 1, ch: 105, pos: 'estimee',
     short: "La dernière île de Grand Line, légende que seul l'équipage de Roger aurait atteinte.",
     facts: [['Trésor', 'Le One Piece'], ['Position', 'Inconnue : à trouver avec les quatre Road Ponéglyphes', 818], ['Nom', 'Donné par Roger', 967]],
     lore: [
