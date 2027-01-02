@@ -116,7 +116,7 @@ export const TALES: Record<string, Record<string, Tale>> = {
       [355, "Robin s'est livrée pour sauver l'équipage d'une destruction totale. Quand Sanji le comprend, elle est déjà dans le train."],
       [367, "La plus grande marée de l'année, Aqua Laguna, engloutit les bas quartiers. L'équipage la traverse sur un vieux train fou, le Rocket Man, avec Franky et ses hommes."],
     ] },
-    'enies@376': { story: [
+    'enies@376': { mer: [374, "Les rails filent sous l'eau, droit dans la tempête. L'équipage fonce à bord du Rocket Man, un train des mers sans freins, avec la Franky Family et quelques charpentiers. Devant, le train du Gouvernement emmène Robin."], story: [
       [378, "Luffy n'attend personne. Seul contre des milliers de soldats, il court vers la tour où l'on tient Robin."],
       [388, "Pour ne plus jamais perdre quelqu'un, il a inventé quelque chose. Il accélère son sang, son corps fume. Gear Second."],
       [398, "Robin leur crie de la laisser mourir : le monde entier est son ennemi. Luffy fait brûler le drapeau du Gouvernement mondial. La guerre est déclarée. « Dis que tu veux vivre ! »"],
@@ -125,7 +125,7 @@ export const TALES: Record<string, Record<string, Tale>> = {
       [429, "Une voix les appelle depuis l'eau. Le Vogue Merry est venu tout seul, une dernière fois."],
       [430, "Au large, la coque cède. Luffy met le feu au navire. « Je voulais vous porter encore un peu plus loin. » Et le Merry les remercie : il a été heureux."],
     ] },
-    'water7@431': { story: [
+    'water7@431': { mer: [430, "Le Merry n'est plus. Le navire des charpentiers de Water Seven a recueilli tout le monde et rentre au port."], story: [
       [432, "Un vieux marine défonce le mur et réveille Luffy d'un coup de poing. C'est Garp, son grand-père. Il lâche en passant le nom de son père : Monkey D. Dragon."],
       [436, "Franky construit un navire en bois d'Adam, un arbre plus solide que le fer. Voici le Thousand Sunny. L'équipage lui vole son slip pour le convaincre d'embarquer. Il pleure, et il vient."],
       [439, "Usopp cherche des mots fiers. Les boulets de Garp pleuvent, le navire s'éloigne, personne ne se retourne. Alors il crie pardon, de toutes ses forces, et le bras de Luffy s'étire vers lui."],
@@ -144,7 +144,7 @@ export const TALES: Record<string, Record<string, Tale>> = {
       [512, "L'amiral Kizaru arrive. Rien ne marche contre lui, rien. Luffy donne l'ordre qu'il n'avait jamais donné : fuyez, chacun pour soi."],
       [513, "Kuma pose la main sur Zoro, et Zoro disparaît. Puis Brook, Usopp, Sanji. Un par un. Luffy tend le bras vers chacun d'eux. « Je n'ai pas pu sauver un seul de mes amis. »"],
     ] },
-    'amazonlily@514': { story: [
+    'amazonlily@514': { mer: [514, "Chaque coup de paume de Kuma envoie quelqu'un à travers le ciel : Zoro, Brook, Usopp, Sanji, Franky, Nami, Chopper, Robin. Luffy part le dernier. Le vol dure trois jours et trois nuits."], story: [
       [515, "Trois jours de vol, et Luffy s'écrase seul sur une île interdite aux hommes. Les guerrières Kuja l'arrêtent. Leurs flèches brisent la roche grâce à une force qu'il ne connaît pas : le Haki."],
       [518, "Il couvre le dos des sœurs de l'impératrice pour que personne ne voie leur secret. Sur ce dos, une marque d'esclave. Celle des Dragons célestes."],
       [521, "Boa Hancock hait les hommes. Celui-ci a frappé un Dragon céleste. Elle rit pour la première fois depuis longtemps, et tombe amoureuse."],

@@ -16,6 +16,10 @@ import { Share } from './Share.tsx'
 import { Errata, ContactPage, CreditsPage, LegalPage, PrivacyPage } from './Site.tsx'
 import type { Spot } from './link.ts'
 import { FAMILIES, type Tab } from './tabs.ts'
+
+/** Pages où l'on cherche un mot au lieu d'ouvrir une fiche. */
+const SHELVES = new Set<Tab>(['fruits', 'weapons', 'words', 'history'])
+const fileOf = (s: Spot | null) => (s && s.tab !== 'people' && s.tab !== 'battles' && !SHELVES.has(s.tab) ? s.id ?? null : null)
 import { Face, PersonPage, roleOf } from './PersonPage.tsx'
 import { PEOPLE, PERSON, groupName, groupOf, matches, nameOf } from './family.ts'
 
@@ -27,19 +31,21 @@ export function Codex({ limit, spot, onSpot, onClose, onPlace }: { limit: number
   const [trail, setTrail] = useState<string[]>(spot?.tab === 'people' && spot.id ? [spot.id] : [])
   const [group, setGroup] = useState('')
   const who = trail.at(-1), hero = who ? PERSON.get(who) : undefined
-  const [file, setFile] = useState<string | null>(spot?.tab !== 'people' && spot?.tab !== 'battles' ? spot?.id ?? null : null)
+  const [file, setFile] = useState<string | null>(fileOf(spot))
   const [fight, setFight] = useState<string | null>(spot?.tab === 'battles' ? spot.id ?? null : null)
   const page = (tab === 'people' ? who : tab === 'battles' ? fight : file) ?? undefined
   useEffect(() => onSpot({ tab, id: page }), [tab, page, onSpot])
   useEffect(() => {
     if (!spot || (spot.tab === tab && spot.id === page)) return
     const id = spot.id
-    setTab(spot.tab); setWord('')
+    setTab(spot.tab); setWord(SHELVES.has(spot.tab) ? id ?? '' : '')
+    if (spot.tab === 'history' && id) reveal(id)
     setTrail((l) => (spot.tab !== 'people' || !id ? [] : l.at(-2) === id ? l.slice(0, -1) : [id]))
-    setFight(spot.tab === 'battles' ? id ?? null : null); setFile(spot.tab !== 'people' && spot.tab !== 'battles' ? id ?? null : null)
+    setFight(spot.tab === 'battles' ? id ?? null : null); setFile(fileOf(spot))
   }, [spot]) // seulement quand l'extérieur demande une page
   /** Mot trouvé par la recherche générale, à montrer dans son catalogue. */
-  const [word, setWord] = useState('')
+  const [word, setWord] = useState(spot && SHELVES.has(spot.tab) ? spot.id ?? '' : '')
+  const reveal = (title: string) => setTimeout(() => [...ref.current!.querySelectorAll('.ages h4')].find((h) => h.textContent === title)?.scrollIntoView({ block: 'center' }), 60)
   const bout = BATTLES.find((b) => b.id === fight && b.ch <= limit)
   const [q, setQ] = useState('')
   const family = FAMILIES.find((f) => f.tabs.some(([id]) => id === tab))
@@ -56,11 +62,12 @@ export function Codex({ limit, spot, onSpot, onClose, onPlace }: { limit: number
   const back = () => setTrail((l) => l.slice(0, -1))
   const turn = (id: Tab) => { setTab(id); setTrail([]); setFile(null); setFight(null); setWord('') }
   const fightAt = (id: string) => { turn('battles'); setFight(id) }
-  const go = (to: Tab, id: string) => {
-    if (to === 'people') return visit(id)
+  const go = (to: Tab, id?: string) => {
+    if (to === 'people' && id) return visit(id)
     turn(to)
+    if (!id) return
     if (to === 'battles') setFight(id)
-    else if (to === 'history') setTimeout(() => [...ref.current!.querySelectorAll('.ages h4')].find((h) => h.textContent === id)?.scrollIntoView({ block: 'center' }), 60)
+    else if (to === 'history') reveal(id)
     else if (to === 'fruits' || to === 'weapons' || to === 'words') setWord(id)
     else setFile(id)
   }
@@ -78,7 +85,7 @@ export function Codex({ limit, spot, onSpot, onClose, onPlace }: { limit: number
       </header>
 
       {tab === 'home' && <Errata onTab={turn} />}
-      {tab === 'home' && <Lookup limit={limit} onGo={go}><NotebookStrip limit={limit} onTab={turn} /><Cover limit={limit} people={known.length} battles={seen(BATTLES).length} onOpen={turn} /></Lookup>}
+      {tab === 'home' && <Lookup {...{ limit, onPlace }} onGo={go}><NotebookStrip limit={limit} onTab={turn} /><Cover limit={limit} people={known.length} battles={seen(BATTLES).length} onOpen={turn} /></Lookup>}
       {tab === 'history' && <History {...{ limit, Go }} onWho={visit} />}
       {(tab === 'story' || tab === 'crews' || tab === 'dossiers' || tab === 'peoples') && <Files key={tab} kind={tab} {...{ limit, Go }} onWho={visit} onFight={fightAt} open={file} onOpen={setFile} />}
       {(tab === 'fruits' || tab === 'weapons' || tab === 'words') && <Catalogue key={tab + word} shelf={tab} limit={limit} start={word} onWho={visit} />}

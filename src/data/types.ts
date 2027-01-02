@@ -53,7 +53,7 @@ export interface Step {
   /** Trajet menant ici reconstitué (tracé en pointillés). */
   guess?: boolean
   /** Trajet et escale faits sans le navire de l'équipage : modèle à montrer (clé de `YARD`, dans `ships.ts`) et explication. */
-  by?: { ship: string; text: string }
+  by?: { ship: string; text: string; /** Chapitre où l'équipage retrouve son propre navire. */ until?: number; /** Trajet par les airs, sans aucun navire. */ air?: true }
   /** Résumé de l'escale. Affiché seulement une fois l'escale terminée (`until`). */
   note?: string
 }

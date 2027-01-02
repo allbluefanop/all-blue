@@ -1,7 +1,7 @@
 import { PLACE, PLACES, type Place } from '../data/index.ts'
 import { ascentPath, descentPath, summitPoint, type Blue, type GeoPoint } from './canals.ts'
 import { LANDS } from './lands.ts'
-import { DEG, R, clamp, lerp, lonDelta } from './math.ts'
+import { DEG, R, clamp, lerp, lonDelta, toVec } from './math.ts'
 import { placeAltitude } from './model.ts'
 
 export type { GeoPoint }
@@ -130,6 +130,15 @@ function plan(from: Place, to: Place, lane: number): GeoPoint[] {
   else if (to.level?.kind === 'ciel') { go({ ...B, alt: SEA }); out.push(B) }
   else if (to.id !== 'reverse') go(B)
   return resample(out, 0.2)
+}
+
+/** Vol en ligne droite, qui monte puis redescend : le pouvoir de Kuma se moque des mers. */
+export function airRoute(from: Place, to: Place): GeoPoint[] {
+  const a = toVec(from.lon, from.lat).normalize(), b = toVec(to.lon, to.lat).normalize(), angle = a.angleTo(b), end = Math.max(0, placeAltitude(to)) + 0.05
+  return Array.from({ length: 61 }, (_, i) => {
+    const k = i / 60, v = a.clone().multiplyScalar(Math.sin((1 - k) * angle)).addScaledVector(b, Math.sin(k * angle)).normalize()
+    return { lon: Math.atan2(v.x, v.z) / DEG, lat: Math.asin(v.y) / DEG, alt: lerp(0.05, end, k) + Math.sin(k * Math.PI) * (0.25 + angle * 0.9) }
+  })
 }
 
 const cache = new Map<string, GeoPoint[]>()

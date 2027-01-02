@@ -4,6 +4,8 @@
  */
 export interface Stray { /** Portrait et fiche du membre. */ photo: string; name: string; place: string; /** Chapitres [début, fin[ de sa présence. */ from: number; to: number; notes: { ch: number; text: string }[] }
 export const SPLIT = { from: 524, to: 598 }
+/** L'ordre dans lequel Kuma les fait disparaître, chapitre 513. Luffy reste le dernier. */
+export const LAUNCH = ['zoro', 'brook', 'usopp', 'sanji', 'franky', 'nami', 'chopper', 'robin', 'luffy']
 
 export const SCATTER: Stray[] = [
   { photo: 'luffy', name: 'Luffy', place: 'rusukaina', from: 597, to: 598, notes: [{ ch: 597, text: "Rayleigh lui apprend le Haki sur une île déserte." }] },
@@ -19,5 +21,5 @@ export const SCATTER: Stray[] = [
 ]
 
 /** Les membres à montrer au chapitre `view`, pour un lecteur arrivé au chapitre `limit`. */
-export const straysAt = (view: number, limit: number) => (limit < SPLIT.from ? [] : SCATTER.filter((s) => s.from <= view && view < s.to && s.from <= limit))
+export const straysAt = (view: number, limit: number) => (limit < SPLIT.from ? [] : SCATTER.filter((s) => (s.from === SPLIT.from ? 514 : s.from) <= view && view < s.to && s.from <= limit))
 export const strayNote = (s: Stray, limit: number) => s.notes.findLast((n) => n.ch <= limit)!.text

@@ -17,7 +17,9 @@ import { HOLY } from './holyland.ts'
 import { createIsland, eveGlow, createIslets, createLands, createRedLine, type Island } from './terrain.ts'
 import { placeAltitude } from './model.ts'
 import type { Decor } from './decor.ts'
-import { SCATTER, straysAt } from '../data/scatter.ts'
+import { SPLIT, straysAt } from '../data/scatter.ts'
+import { GUST, createScattering, gustLine } from './scattering.ts'
+import { createRails } from './rails.ts'
 import { HOLE, berthReach, laneOf, learnRoutes, routeLength } from './routes.ts'
 import { alongLeg, buildLegs, knownSteps, moored, whereIs, type Leg, type Where } from './timeline.ts'
 
@@ -68,8 +70,12 @@ const CANNONS: Record<string, number> = { ohara: 397, enies: 430, marineford: 55
 /** Le globe complet. React ne lui parle que par `set()` et reçoit des évènements en retour. */
 /** Netteté la plus haute en réglage automatique. */
 const CRISP = PHONE ? 1.5 : 2
-/** Navire d'emprunt de Luffy, jusqu'à son retour à Sabaody où le Sunny l'attend. */
-const borrowed = (w: Where) => w.step.by?.ship ?? (w.step.place === 'sabaody' ? w.leg?.from.by?.ship : undefined)
+/** Navire d'emprunt d'un capitaine à ce moment du voyage ; rien s'il est à bord du sien. */
+const borrowed = (w: Where, view: number) => (w.step.by && view < (w.step.by.until ?? Infinity) ? w.step.by.ship : undefined)
+/** Où le Sunny attend pendant que Luffy voyage sans lui : à Sabaody durant les deux ans, à Zou où Nami et Sanji l'ont mené. */
+const sunnyAt = (w: Where) => (w.step.place === 'zou' ? 'zou' : w.step.ch > 513 && w.step.ch <= SPLIT.to ? 'sabaody' : null)
+/** Équipage dont le navire accueille un autre capitaine. */
+const HOST: Record<string, string> = { senpai: 'mugiwara' }
 
 export class Globe {
   readonly camera: GlobeCamera
@@ -77,9 +83,12 @@ export class Globe {
   private islets = createIslets()
   private lands = createLands()
   /** Le décor commun est affiché ; les îles ne sont préparées qu'ensuite. */
-  /** Les Mugiwara dispersés : un portrait sur chaque île, et la trace du vol de trois jours depuis Sabaody. */
-  private strays: { s: (typeof SCATTER)[number]; el: HTMLButtonElement; pos: THREE.Vector3; flight?: Line2 }[] = []
-  /** Le Sunny resté à quai à Sabaody tant que Luffy voyage sans lui. */
+  /** Les Mugiwara dispersés : un portrait sur chaque île, et leur envol depuis Sabaody. */
+  private scatter: ReturnType<typeof createScattering>
+  /** La scène de l'envol, rejouée à la demande : son avancement de 0 à 1. */
+  private gust: number | null = null
+  private rails = createRails()
+  /** Le Sunny resté à quai tant que Luffy voyage sans lui. */
   private sunny = createFleet('mugiwara')
   private settled = false
   private decorMason = new Worker(new URL('./decormason.ts', import.meta.url), { type: 'module' })
@@ -137,24 +146,7 @@ export class Globe {
       overlay.append(el)
       this.markers.push({ place, el, pos: toVec(place.lon, place.lat, Math.max(0, placeAltitude(place)) + (place.id === 'gyojin' ? 0.12 : 0.05)), w: place.name.length * 7.4 + 30, island: null, asked: !place.size, built: !place.size, shown: false })
     }
-    const sabaody = PLACE.get('sabaody')!, flying = new LineMaterial({ color: '#ff9fcb', linewidth: 2.6, dashed: true, dashSize: 0.09, gapSize: 0.08, transparent: true, opacity: 0.9 })
-    for (const s of SCATTER) {
-      const p = PLACE.get(s.place)!, el = document.createElement('button'), pos = toVec(p.lon, p.lat, Math.max(0, placeAltitude(p)) + 0.05)
-      el.className = 'stray'; el.tabIndex = -1; el.style.display = 'none'
-      el.innerHTML = `<img src="${import.meta.env.BASE_URL}images/primes/${s.photo}.webp" alt="" loading="lazy"><b></b>`
-      el.lastElementChild!.textContent = s.name
-      el.addEventListener('click', () => this.ev.onSelect(s.place))
-      overlay.append(el)
-      let flight: Line2 | undefined
-      if (s.from < 593) { // seul le vol lancé par Kuma est connu
-        const a = toVec(sabaody.lon, sabaody.lat, 0).normalize(), b = pos.clone().normalize(), angle = a.angleTo(b), pts: number[] = []
-        for (let i = 0; i <= 60; i++) { const k = i / 60, v = a.clone().multiplyScalar(Math.sin((1 - k) * angle)).addScaledVector(b, Math.sin(k * angle)).divideScalar(Math.sin(angle)).multiplyScalar(lerp(R + 0.05, pos.length(), k) + Math.sin(k * Math.PI) * (0.25 + angle * 0.9)); pts.push(v.x, v.y, v.z) }
-        flight = new Line2(new LineGeometry().setPositions(pts), flying)
-        flight.computeLineDistances(); flight.renderOrder = 2; flight.visible = false
-        this.scene.add(flight)
-      }
-      this.strays.push({ s, el, pos, flight })
-    }
+    this.scatter = createScattering(this.scene, overlay, (id) => this.ev.onSelect(id))
     this.sunny.group.visible = false
     this.scene.add(this.sunny.group)
     this.sun.castShadow = !PHONE
@@ -194,6 +186,7 @@ export class Globe {
     await this.renderer.compileAsync(this.islets.group, this.camera.cam, this.scene)
     if (this.gone) return
     this.scene.add(this.islets.group)
+    this.rails.lay(); this.scene.add(this.rails.group)
     this.redLine.group.visible = this.settled = true
   }
 
@@ -233,7 +226,7 @@ export class Globe {
       f.lines = f.legs.map((leg) => {
         const pts: number[] = [], v = new THREE.Vector3()
         for (const g of leg.path) { toVec(g.lon, g.lat, g.alt + i * 0.002, v); pts.push(v.x, v.y, v.z) }
-        const line = new Line2(new LineGeometry().setPositions(pts), this.mats.get(f.crew.id + (leg.to.guess ? '?' : '')))
+        const line = new Line2(new LineGeometry().setPositions(pts), leg.to.by?.air ? gustLine : this.mats.get(f.crew.id + (leg.to.guess ? '?' : '')))
         line.computeLineDistances()
         line.renderOrder = 2
         this.scene.add(line)
@@ -244,6 +237,17 @@ export class Globe {
 
   /** Recule pour montrer d'un coup d'œil les îles où l'équipage est dispersé. */
   overview() { this.free = true; this.flyWide() }
+  /** Rejoue le départ : Kuma les envoie l'un après l'autre aux quatre coins du monde. */
+  replay() { this.gust = 0; this.free = true; this.gustShot = '' }
+  private gustShot = ''
+  /** Place la caméra pour la scène de l'envol. */
+  private filmGust(u: number) {
+    const shot = this.scatter.shot(u)
+    if (shot === this.gustShot) return
+    this.gustShot = shot
+    const p = PLACE.get(shot === 'start' ? 'sabaody' : 'amazonlily')!
+    if (shot === 'wide') this.flyWide(); else this.camera.flyTo(p.lon, p.lat + 1, shot === 'start' ? 5 : 6)
+  }
   private flyWide() { this.camera.flyTo(116, -3, 17 * Math.max(1, (1.1 * this.size.h) / this.size.w)) }
 
   focusPlace(id: string) {
@@ -275,6 +279,10 @@ export class Globe {
     this.adapt(gap)
     this.camera.pace = s.playing ? 0.5 + s.speed * 0.5 : 1
     if (s.playing) this.play(dt, s)
+    if (this.gust !== null) {
+      this.gust += dt / GUST
+      if (this.gust >= 1 || s.playing || s.covered) { if (!s.playing && !s.covered) this.flyWide(); this.gust = null } else if (this.scatter.shot(this.gust) !== 'land') this.filmGust(this.gust)
+    }
     this.camera.update(dt)
     this.fleetsUpdate(s, now / 1000, dt)
 
@@ -284,6 +292,7 @@ export class Globe {
     const city = cam.position.distanceTo(HOLY_SPOT) * far
     this.redLine.detail(alt * far, Math.abs(cam.position.x), city); if (city < 9) this.redLine.update?.(now / 1000)
     this.islets.detail(alt * far)
+    this.rails.group.visible = s.limit >= 376 && alt < 9
     this.buildNext()
     this.warmUp()
     if (PHONE) this.closeUp()
@@ -490,7 +499,7 @@ export class Globe {
     const t = this.trip, step = f.steps[t.i], leg = f.legs[t.i] as Leg | undefined, last = !leg
     const wait = !t.sailing && s.hold === Infinity
     if (wait && !this.leaving) t.t = t.t < 0 ? Math.min(0, t.t + dt / 2.2) : Math.min(Math.max(t.t, s.read * 0.98), t.t + dt * 0.3) // on suit la lecture
-    else t.t += (dt * s.speed) / Math.max(wait ? 0 : s.hold, t.sailing ? clamp(1.8 + routeLength(leg!.path) * 0.1, 2.6, 9) : step.note ? 3.6 : 2.2)
+    else t.t += (dt * s.speed) / Math.max(wait ? 0 : s.hold, leg?.to.by?.air && t.sailing ? GUST : t.sailing ? clamp(1.8 + routeLength(leg!.path) * 0.1, 2.6, 9) : step.note ? 3.6 : 2.2)
     if (t.t >= 1 || (this.leaving && !t.sailing)) {
       this.leaving = false
       if (t.sailing) { t.i++; t.sailing = false; t.t = 0 }
@@ -505,10 +514,19 @@ export class Globe {
     const alt = t.sailing ? lerp(clamp(2.8 + routeLength(leg?.path ?? out!.path) * 0.06, 3.4, 7), 3.1, tight) : clamp(size * 1.25, 2.2, 4.4)
     // Les deux ans : Luffy d'abord, puis on recule pour voir où sont les autres
     const apart = !t.sailing && now.place === 'rusukaina' && f.crew.id === 'mugiwara' && t.t > 0.12
-    if (!this.free && apart) this.flyWide()
+    const air = this.airborne()
+    if (air === null) this.gustShot = ''
+    if (!this.free && air !== null) this.filmGust(air)
+    else if (!this.free && apart) this.flyWide()
     else if (!this.free) this.camera.flyTo(p.lon, p.lat + (t.sailing ? 0.5 : size * 0.6), alt + Math.max(0, p.alt) * 1.1)
     const ch = Math.max(1, Math.round(this.view))
     if (ch !== before) this.ev.onView(ch)
+  }
+
+  /** Avancement de l'envol, en voyage ou rejoué ; `null` quand personne ne vole. */
+  private airborne() {
+    const t = this.trip, luffy = this.fleets.find((x) => x.crew.id === 'mugiwara')
+    return this.gust ?? (t?.crew === 'mugiwara' && t.sailing && luffy?.steps[t.i + 1]?.by?.air ? clamp(t.t, 0, 1) : null)
   }
 
   private tripWhere(f: Fleet, t: Trip): Where {
@@ -528,10 +546,11 @@ export class Globe {
     const docked = new Map<string, number>(), ease = 1 - Math.exp(-dt * 7)
     const luffy = this.fleets.find((x) => x.crew.id === 'mugiwara')!, sailing = this.trip?.crew === 'mugiwara' ? this.trip : null
     const his = !s.crews.has('mugiwara') ? null : sailing ? this.tripWhere(luffy, sailing) : whereIs(luffy.steps, luffy.legs, this.view)
-    this.sunny.group.visible = !!his && !!borrowed(his)
-    if (this.sunny.group.visible) {
-      const p = PLACE.get('sabaody')!, g = this.sunny.group, size = wide, lat = p.lat - Math.max(berthReach(p), berthReach(p, size))
-      docked.set('sabaody', 1) // les autres équipages se rangent à côté
+    const quay = his && borrowed(his, this.view) ? sunnyAt(his) : null
+    this.sunny.group.visible = !!quay
+    if (quay) {
+      const p = PLACE.get(quay)!, g = this.sunny.group, size = wide, lat = p.lat - Math.max(berthReach(p), berthReach(p, size))
+      docked.set(quay, 1) // les autres équipages se rangent à côté
       this.sunny.at(513)
       const up = toVec(p.lon, lat, 0.012 + Math.sin(time * 1.6) * 0.004, g.position).clone().normalize(), east = new THREE.Vector3(0, 1, 0).cross(up).normalize()
       const z = east.clone().multiplyScalar(0.9).addScaledVector(up.clone().cross(east), -0.45).normalize().negate(), x = up.clone().cross(z).normalize()
@@ -546,13 +565,14 @@ export class Globe {
       const w = !on ? null : trip ? this.tripWhere(f, trip) : whereIs(f.steps, f.legs, this.view)
       f.legs.forEach((leg, i) => {
         const t = trip ? (i < trip.i ? 1 : i === trip.i && trip.sailing ? w!.t : 0) : clamp((this.view - leg.depart) / (leg.arrive - leg.depart), 0, 1)
-        f.lines[i].visible = on && t > 0
+        f.lines[i].visible = on && t > 0 && !(leg.to.by?.air && this.airborne() !== null) // la scène de l'envol trace elle-même ce vol
         f.lines[i].geometry.instanceCount = Math.max(1, Math.round(t * (leg.path.length - 1)))
       })
       f.where = w
       const fresh = !f.ship.group.visible
       // Un seul navire quand un capitaine voyage à bord d'un autre équipage : celui du voyage suivi, sinon celui de l'hôte
-      const host = trip ? null : this.fleets.find((x) => x !== f && x.crew.id === w?.step.by?.ship && s.crews.has(x.crew.id)), guest = !trip && this.trip && this.trip.crew !== f.crew.id && this.fleets.find((x) => x.crew.id === this.trip!.crew)?.where?.step.by?.ship === f.crew.id
+      const aboard = (x: Where | null | undefined) => { const b = x && borrowed(x, this.view); return b ? HOST[b] ?? b : undefined }, hostId = aboard(w)
+      const host = trip ? null : this.fleets.find((x) => x !== f && x.crew.id === hostId && s.crews.has(x.crew.id)), guest = !trip && this.trip && this.trip.crew !== f.crew.id && aboard(this.fleets.find((x) => x.crew.id === this.trip!.crew)?.where) === f.crew.id
       f.ship.group.visible = !!w && !host && !guest
       if (!w || host || guest) continue
       const p = PLACE.get(w.step.place)!, tight = this.tight(w.point.lon, w.point.lat, w.point.alt < 0 ? w.point.alt * this.sea : w.point.alt)
@@ -570,7 +590,7 @@ export class Globe {
       f.berth[0] = lerp(f.berth[0], goal[0], fresh ? 1 : ease)
       f.berth[1] = lerp(f.berth[1], goal[1], fresh ? 1 : ease)
       const back = f.near + f.berth[1], lat = w.point.lat + f.near - Math.cos(f.berth[0]) * back, lon = w.point.lon + (Math.sin(f.berth[0]) * back) / Math.cos(lat * DEG)
-      f.ship.at(trip ? Math.max(this.view, w.step.ch) : this.view, f === luffy ? borrowed(w) : w.step.by?.ship)
+      f.ship.at(trip && !w.leg ? Math.max(this.view, w.step.ch) : this.view, borrowed(w, this.view))
       const deep = Math.min(0, w.point.alt - 0.012) * (1 - this.sea) // mer fermée : le navire attend en surface
       const g = f.ship.group, up = toVec(lon, lat, w.point.alt - deep + Math.sin(time * 1.6 + lon) * 0.004, g.position).clone().normalize()
       const dir = new THREE.Vector3()
@@ -588,7 +608,7 @@ export class Globe {
       const z = f.dir.clone().negate(), x = up.clone().cross(z).normalize()
       g.quaternion.setFromRotationMatrix(this.m.makeBasis(x, z.clone().cross(x), z))
       g.rotateZ(Math.sin(time * 1.1 + f.crew.ch) * 0.05)
-      g.scale.setScalar(f.size * (f.crew.id === 'mugiwara' ? 0.95 : 0.85))
+      g.scale.setScalar(f.size * (borrowed(w, this.view) === 'train' ? 1.4 : f.crew.id === 'mugiwara' ? 0.95 : 0.85))
     }
   }
 
@@ -608,12 +628,7 @@ export class Globe {
   private labels(s: GlobeState) {
     const alt = this.camera.alt, taken: [number, number, number, number][] = []
     const lost = s.crews.has('mugiwara') && (!this.trip || this.trip.crew === 'mugiwara') ? straysAt(this.view, s.limit) : []
-    for (const k of this.strays) {
-      const on = lost.includes(k.s), p = on ? this.project(k.pos) : null
-      if (k.flight) k.flight.visible = on
-      k.el.style.display = p ? '' : 'none'
-      if (p) k.el.style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px)`
-    }
+    this.scatter.update({ lost, air: this.airborne(), limit: s.limit, alt, width: this.size.w, project: (v) => this.project(v) })
     const maxPrio = alt < 7 ? 3 : alt < 15 ? 2 : 1
     const rank = (m: Marker) => (s.selected === m.place.id ? 0 : m.el.dataset.flag && m.el.dataset.flag !== 'extra' ? 0.5 : m.place.prio)
     const list = this.markers.map((m) => ({ m, k: rank(m), p: m.shown ? this.project(m.pos) : null }))

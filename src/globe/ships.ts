@@ -228,8 +228,8 @@ function saberOfXebec() {
 }
 
 /** Bonney, Bege et les navires peu montrés dans l'œuvre : silhouette libre, sur le thème du capitaine. */
-function themed(kind: Emblem, o: { body: string; trim: string; band: string; cloth: string; ink?: string; roof: string; second?: string }, prow: (s: Sculpt, y: number, z: number, b: Ship) => void, extra?: (s: Sculpt, y: number, b: Ship) => void, more?: Partial<HullPlan>) {
-  const b = new Ship(), s = b.s, t = emblem(kind, o.cloth, o.ink)
+function themed(kind: Emblem, o: { body: string; trim: string; band: string; cloth: string; ink?: string; roof: string; second?: string; tex?: THREE.Texture }, prow: (s: Sculpt, y: number, z: number, b: Ship) => void, extra?: (s: Sculpt, y: number, b: Ship) => void, more?: Partial<HullPlan>) {
+  const b = new Ship(), s = b.s, t = o.tex ?? emblem(kind, o.cloth, o.ink)
   b.hull({ len: 0.46, beam: 0.19, low: 0.048, mid: 0.078, bow: 0.055, stern: 0.022, aft: { at: 0.3, up: 0.045 }, fore: { at: -0.55, up: 0.012 }, rake: 0.05, sharp: 2.8, taper: 0.22, rim: o.trim, deck: '#c2925a', back: o.band, wall: o.band, paint(g, w, h) { planks(g, 0, 0, w, h, o.body, 14, 170); band(g, 34, 44, o.band); band(g, 32, 5, o.trim); band(g, 76, 5, o.trim); rivets(g, 56, o.trim, 40, 4) }, ...more })
   const p = b.on(-1, 1); prow(s, p[1], p[2], b)
   b.rail(o.trim, -0.95, -0.5, 11, 0.02); b.rail(o.trim, 0.36, 1, 12, 0.02); b.ports([-0.45, -0.25, -0.05, 0.15], 0.6, 0.0075, o.trim)
@@ -242,7 +242,7 @@ function themed(kind: Emblem, o: { body: string; trim: string; band: string; clo
 }
 
 const YARD: Record<string, [fromChapter: number, build: () => THREE.Group][]> = {
-  mugiwara: [[1, barque], [41, merry], [435, sunny]],
+  mugiwara: [[1, barque], [41, merry], [430.5, galley], [431, none], [435, sunny]], // le Merry coule en mer : le navire des charpentiers ramène l'équipage
   heart: [[0, polarTang]], kid: [[0, victoriaPunk]], blackbeard: [[0, raft], [598, saberOfXebec]],
   bonney: [[0, () => themed('bonney', { body: '#d95f92', trim: '#fff0f6', band: '#b03a70', cloth: '#fff0f6', ink: '#7a2450', roof: '#d2457f', second: '#f7b8d2' }, (s, y, z) => {
     s.tube('#fff0f6', [[0, y - 0.03, z + 0.01], [0, y + 0.012, z - 0.022], [0, y + 0.03, z - 0.03]], 0.02, 0.015, 14); s.add(new THREE.TorusGeometry(0.03, 0.0075, 12, 34), '#f3c23f', [0, y + 0.064, z - 0.032]); s.add(new THREE.CylinderGeometry(0.028, 0.017, 0.014, 8), '#8fe6ff', [0, y + 0.112, z - 0.032]); s.add(new THREE.ConeGeometry(0.028, 0.028, 8), '#59c8f0', [0, y + 0.091, z - 0.032], [Math.PI, 0, 0])
@@ -292,8 +292,57 @@ function warship() {
   return b.done()
 }
 
+/** Le Rocket Man, premier train des mers de Tom : une gueule de requin, des roues à aubes et aucun frein. */
+function rocketMan() {
+  const b = new Ship(), s = b.s, K = '#39424f', T = '#222832', R = '#b3392f', G = '#d9a63e'
+  const wheel = (x: number, z: number, r: number) => { s.add(new THREE.CylinderGeometry(r, r, 0.008, 24), T, [x, r * 0.8, z], [0, 0, Math.PI / 2]); s.add(new THREE.CylinderGeometry(r * 0.45, r * 0.45, 0.01, 18), G, [x, r * 0.8, z], [0, 0, Math.PI / 2]) }
+  // Chaudière couchée et museau de requin
+  s.box(T, 0, 0.012, -0.11, 0.066, 0.014, 0.2); s.add(new THREE.CylinderGeometry(0.033, 0.033, 0.13, 32), K, [0, 0.056, -0.14], [Math.PI / 2, 0, 0]); s.add(new THREE.SphereGeometry(0.033, 30, 20), K, [0, 0.056, -0.205], [0, 0, 0], [1, 1, 1.5])
+  for (const z of [-0.18, -0.14, -0.1]) s.add(new THREE.TorusGeometry(0.0335, 0.0022, 8, 34), G, [0, 0.056, z])
+  s.add(new THREE.SphereGeometry(0.0265, 26, 14, 0, TAU, Math.PI * 0.5, Math.PI * 0.5), '#7c1d22', [0, 0.05, -0.226], [0, 0, 0], [1, 0.62, 1.12])
+  for (let i = 0; i < 11; i++) { const a = (-0.5 + i / 10) * 2.3, x = Math.sin(a) * 0.027, z = -0.222 - Math.cos(a) * 0.03; s.add(new THREE.ConeGeometry(0.0042, 0.012, 4), '#fbf7ea', [x, 0.046, z], [Math.PI, 0, 0]); s.add(new THREE.ConeGeometry(0.0036, 0.01, 4), '#fbf7ea', [x * 0.86, 0.034, z + 0.004]) }
+  for (const d of [-1, 1]) { s.ball('#fbf7ea', d * 0.022, 0.068, -0.226, 0.0085); s.ball(R, d * 0.0245, 0.068, -0.232, 0.0042); s.add(new THREE.BoxGeometry(0.018, 0.0045, 0.006), T, [d * 0.021, 0.078, -0.23], [0, 0, d * -0.5]) }
+  s.add(new THREE.ConeGeometry(0.014, 0.04, 4), K, [0, 0.1, -0.15], [0.5, 0, 0], [0.35, 1, 1.3]) // aileron
+  // Cheminée, cabine, roues à aubes
+  s.lathe(T, 0, 0.084, -0.185, [[0.009, 0], [0.008, 0.03], [0.015, 0.044], [0.015, 0.05], [0, 0.05]], 20); s.ball(G, 0, 0.09, -0.11, 0.012)
+  s.box(R, 0, 0.022, -0.045, 0.072, 0.07, 0.06); s.box(T, 0, 0.092, -0.045, 0.084, 0.007, 0.074); b.windows(0.0362, 0.06, -0.06, 2, 0.03, '#ffd58a', G)
+  for (const d of [-1, 1]) { s.add(new THREE.TorusGeometry(0.03, 0.0035, 8, 30), G, [d * 0.045, 0.026, -0.1], [0, Math.PI / 2, 0]); around(8, (a) => s.add(new THREE.BoxGeometry(0.014, 0.058, 0.003), R, [d * 0.045, 0.026, -0.1], [a, 0, 0])); for (const z of [-0.17, -0.045]) wheel(d * 0.036, z, 0.014) }
+  // Deux wagons accrochés derrière
+  for (const [z, c, roof] of [[0.06, '#c98d4a', '#7a3a2c'], [0.18, '#4f7f9a', '#2b4656']] as const) { s.box(T, 0, 0.012, z, 0.066, 0.01, 0.106); s.box(c, 0, 0.022, z, 0.07, 0.05, 0.102); s.box('#f2e3bf', 0, 0.041, z, 0.0712, 0.004, 0.103); s.add(new THREE.CylinderGeometry(0.039, 0.039, 0.108, 26, 1, false, -Math.PI / 2, Math.PI), roof, [0, 0.07, z], [Math.PI / 2, Math.PI, 0], [1, 1, 0.45]); b.windows(0.0355, 0.048, z - 0.03, 3, 0.03, '#ffe2a0', '#f2e3bf'); for (const d of [-1, 1]) for (const e of [-0.03, 0.03]) wheel(d * 0.036, z + e, 0.013); s.box('#15181d', 0, 0.018, z - 0.06, 0.012, 0.006, 0.02) }
+  // Panache de vapeur
+  for (const [x, y, z, r] of [[0, 0.15, -0.172, 0.015], [0.008, 0.172, -0.14, 0.021], [-0.006, 0.19, -0.095, 0.027], [0.006, 0.2, -0.04, 0.03], [-0.004, 0.205, 0.02, 0.026]]) s.puff('#f4f6f8', x, y, z, r, 0.8)
+  return b.done()
+}
+/** Navire des charpentiers de Water Seven. Silhouette libre : le manga le montre à peine. */
+function galley() { return themed('paille', { body: '#8a5f3a', trim: '#f2e3bf', band: '#2f6f9a', cloth: '#fbf7ea', roof: '#2f6f9a', tex: lettered('#fbf7ea', '#2f6f9a', 'GALLEY-LA', undefined, 1.5) }, (s, y, z) => { s.add(new THREE.TorusGeometry(0.026, 0.007, 12, 30), '#d9a63e', [0, y + 0.02, z - 0.012]) }) }
+/** Navire des Kuja, tiré par deux serpents de mer géants, les Yuda. */
+function kuja() {
+  const skull = (g: Pen) => { g.strokeStyle = '#7a1f4a'; g.lineWidth = 20; g.lineCap = 'round'; for (let i = 0; i < 9; i++) { const a = (i / 9) * TAU, c = Math.cos(a), d = Math.sin(a); g.beginPath(); g.moveTo(256 + c * 90, 250 + d * 90); g.quadraticCurveTo(256 + c * 150 - d * 46, 250 + d * 150 + c * 46, 256 + c * 190, 250 + d * 190); g.stroke(); dot(g, 256 + c * 194, 250 + d * 194, 17, '#7a1f4a') } dot(g, 256, 240, 96, '#7a1f4a'); dot(g, 256, 236, 82, '#ffffff', 76); g.fillStyle = '#ffffff'; g.fillRect(214, 290, 84, 42); dot(g, 226, 244, 22, '#7a1f4a'); dot(g, 286, 244, 22, '#7a1f4a') }
+  return themed('paille', { body: '#a5342f', trim: '#e9c25a', band: '#7a1f4a', cloth: '#fbeef3', roof: '#c23a4a', second: '#f2b5c8', tex: lettered('#fbeef3', '#7a1f4a', '', skull) }, (s, y, z, b) => {
+    s.add(new THREE.SphereGeometry(0.03, 24, 16), '#e9c25a', [0, y + 0.02, z - 0.006], [0, 0, 0], [1, 1, 0.6])
+    for (const d of [-1, 1]) { // serpents
+      const x = d * 0.062, C = '#e9dfae', pts: V3[] = [[x, -0.012, z - 0.03], [x + d * 0.026, 0.012, z - 0.09], [x - d * 0.006, -0.006, z - 0.14], [x + d * 0.01, 0.05, z - 0.19], [x, 0.095, z - 0.215]]
+      s.tube(C, pts, 0.016, 0.014, 40, 14); s.add(new THREE.SphereGeometry(0.02, 24, 16), C, [x, 0.102, z - 0.236], [0.2, 0, 0], [0.9, 0.7, 1.5]); s.add(new THREE.SphereGeometry(0.019, 20, 12), '#8a3a4a', [x, 0.109, z - 0.228], [0.2, 0, 0], [0.8, 0.5, 1.2])
+      for (const e of [-1, 1]) { s.ball('#f7d23f', x + e * 0.014, 0.109, z - 0.246, 0.0045); s.ball('#17151c', x + e * 0.016, 0.109, z - 0.249, 0.0022) }
+      b.rope('#e9c25a', [x * 0.6, y - 0.01, z + 0.02], [x, 0.085, z - 0.212], 0.0018)
+    }
+  })
+}
+/** Le Going Luffy-senpai de Bartolomeo : un Merry de fan, avec Luffy en figure de proue. */
+function senpai() {
+  return themed('paille', { body: '#8a5a38', trim: '#f6e7b8', band: '#3f7a4a', cloth: '#fbf7ea', roof: '#3f7a4a', second: '#ffe27a' }, (s, y, z, b) => {
+    const SKIN = '#f0c090', V = '#d93a34', P = '#e9c25a'
+    s.tube(V, [[0, y - 0.05, z + 0.02], [0, y + 0.005, z - 0.016], [0, y + 0.034, z - 0.022]], 0.026, 0.024, 18, 16); s.ball(SKIN, 0, y + 0.072, z - 0.026, 0.027)
+    for (const d of [-1, 1]) { b.rope(SKIN, [d * 0.02, y + 0.03, z - 0.022], [d * 0.075, y + 0.052, z - 0.05], 0.008, 0.007, 12); s.ball(SKIN, d * 0.08, y + 0.054, z - 0.053, 0.012); s.ball('#ffffff', d * 0.0095, y + 0.077, z - 0.049, 0.0062); s.ball('#17151c', d * 0.0095, y + 0.077, z - 0.0545, 0.0026) }
+    s.add(new THREE.TorusGeometry(0.0125, 0.003, 8, 20, Math.PI), '#ffffff', [0, y + 0.068, z - 0.05], [0, 0, Math.PI]); s.puff('#1c1a20', 0, y + 0.088, z - 0.018, 0.027, 0.7)
+    s.cyl(P, 0, y + 0.095, z - 0.024, 0.045, 0.045, 0.004, 32); s.dome(P, 0, y + 0.097, z - 0.024, 0.026, 0.9); s.cyl('#c62f2a', 0, y + 0.098, z - 0.024, 0.0268, 0.0268, 0.008, 30)
+  })
+}
+/** Personne à bord de rien : Luffy projeté dans les airs, ou l'équipage entre deux navires. */
+function none() { return new THREE.Group() }
+
 /** Navires d'emprunt, quand un capitaine voyage sans le sien. */
-YARD.seul = [[0, barque]]; YARD.marine = [[0, battleship]]
+YARD.seul = [[0, barque]]; YARD.marine = [[0, battleship]]; YARD.train = [[0, rocketMan]]; YARD.kuja = [[0, kuja]]; YARD.senpai = [[0, senpai]]; YARD.none = [[0, none]]
 
 /** Tous les navires d'un équipage ; `at(chapitre)` montre celui de l'époque, ou celui d'emprunt `as`. */
 export function createFleet(id: string) {

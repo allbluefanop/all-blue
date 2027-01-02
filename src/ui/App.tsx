@@ -102,6 +102,8 @@ export function App() {
   const manual = mode === 'full' && !!phase && !phase.sailing
   // Les deux ans de séparation : le temps de voir où chacun est parti
   const apart = !!phase && !phase.sailing && follow === 'mugiwara' && phase.step.place === 'rusukaina'
+  /** Une vue d'ensemble : le globe glisse à droite du récit, pour que tout le monde se voie. */
+  const broad = apart || (!!phase?.sailing && !!phase.step.by?.air)
   const hold = manual ? Infinity : Math.max(pages[0] ? readingTime(pages[0][1]) : 0, apart ? 15 : 0)
   const strays = crews.has('mugiwara') && !(playing && follow !== 'mugiwara') ? straysAt(view, limit) : []
   const read = manual && pages.length > 1 ? page / (pages.length - 1) : 0
@@ -136,12 +138,12 @@ export function App() {
       if (opening) return globe.current?.camera.setInset(0, 0)
       if (asking && !progress) return globe.current?.camera.setInset(phone ? 0 : -innerWidth * 0.42, phone ? innerHeight * 0.5 : 0) // accueil : le globe laisse la place au titre
       // Fiche ou carte d'escale : le sujet se décale dans la partie libre de l'écran
-      globe.current?.camera.setInset(selected && !phone ? Math.min(440, innerWidth * 0.5) : 0, selected && phone ? innerHeight * 0.5 : playing ? innerHeight * (phone && mode === 'full' ? 0.42 : 0.3) : 0)
+      globe.current?.camera.setInset(selected && !phone ? Math.min(440, innerWidth * 0.5) : broad && !phone ? -innerWidth * 0.2 : 0, selected && phone ? innerHeight * 0.5 : playing ? innerHeight * (phone && mode === 'full' ? 0.42 : 0.3) : 0)
     }
     place()
     addEventListener('resize', place)
     return () => removeEventListener('resize', place)
-  }, [selected, asking, progress, playing, mode, opening])
+  }, [selected, asking, progress, playing, mode, opening, broad])
 
   const done = (p: Progress | null) => {
     setAsking(false)
@@ -234,7 +236,7 @@ export function App() {
 
       <div className="top">
         <Logo />
-        <Search limit={limit} horsSerie={layers.horsSerie} onPick={select} onWho={(id) => { setPlaying(false); setSpot({ tab: 'people', id }); setMenu('codex') }} />
+        <Search limit={limit} horsSerie={layers.horsSerie} onPick={select} onBook={(tab, id) => { setPlaying(false); setSpot({ tab, id }); setMenu('codex') }} />
         <Tongue />
         <button className="mine" onClick={() => { setPlaying(false); setAsking(true) }} title={t('Changer ma progression')}><Icon name="eye" /><span><small>{t('Ma progression')}</small>{progress ? labelOf(progress) : t('À choisir')}</span></button>
       </div>
@@ -258,7 +260,7 @@ export function App() {
         <button onClick={() => { setPlaying(false); globe.current?.camera.home() }} aria-label={t('Voir tout le globe')}><Icon name="globe" /></button>
       </div>
 
-      {strays.length > 0 && !menu && !selected && !asking && !opening && !boarding && !(playing && phase?.sailing) && <Scattered key={String(playing)} list={strays} limit={limit} onGo={(id) => globe.current?.focusPlace(id)} onAll={() => globe.current?.overview()} />}
+      {strays.length > 0 && !menu && !selected && !asking && !opening && !boarding && !(playing && phase?.sailing) && <Scattered key={String(playing)} list={strays} limit={limit} onGo={(id) => globe.current?.focusPlace(id)} onAll={() => globe.current?.overview()} onReplay={playing ? undefined : () => globe.current?.replay()} />}
 
       {playing && phase && <Narrator {...{ crew, phase, limit, mode, speed, page }} paused={!!log} onPage={setPage} onDepart={() => globe.current?.depart()} onSkip={(by) => globe.current?.skip(by)}
         onMode={changeMode} onSpeed={() => setSpeed(speed === 4 ? 1 : speed * 2)} onLog={() => setLog(follow)} music={ambience.music} onMusic={() => { if (!ambience.music) wakeMusic(); changeAmbience({ ...ambience, music: !ambience.music }) }} />}

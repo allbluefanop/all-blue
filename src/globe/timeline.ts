@@ -1,6 +1,6 @@
 import { PLACE, type Crew, type Step } from '../data/index.ts'
 import { lerp, lonDelta } from './math.ts'
-import { berth, routeOf, type GeoPoint } from './routes.ts'
+import { airRoute, berth, routeOf, type GeoPoint } from './routes.ts'
 
 export interface Leg { from: Step; to: Step; depart: number; arrive: number; path: GeoPoint[] }
 
@@ -16,7 +16,7 @@ export function buildLegs(steps: Step[], lane: number): Leg[] {
   return steps.slice(1).map((to, i) => {
     const from = steps[i]
     const depart = Math.min(Math.max(from.until ?? from.ch, to.ch - 2), to.ch - 0.01)
-    return { from, to, depart, arrive: to.ch, path: routeOf(from.place, to.place, lane) }
+    return { from, to, depart, arrive: to.ch, path: to.by?.air ? airRoute(PLACE.get(from.place)!, PLACE.get(to.place)!) : routeOf(from.place, to.place, lane) }
   })
 }
 
