@@ -1,12 +1,11 @@
 import { lang, t } from '../i18n/index.ts'
 import type { Quality } from '../globe/Globe.ts'
 import { DEFAULT_VOLUMES, type Volumes } from '../sound.ts'
-import { useState, useSyncExternalStore } from 'react'
+import { useSyncExternalStore } from 'react'
 import { install, installWay, onInstall, type Way } from '../install.ts'
 import { Icon } from './Icon.tsx'
 import { SiteLinks } from './Site.tsx'
 import type { Tab } from './tabs.ts'
-import { setIntro, wantsIntro } from './Intro.tsx'
 import { Langs } from './Tongue.tsx'
 
 export interface Ambience { sound: boolean; volumes: Volumes; /** Musique de l'anime pendant les voyages. */ music: boolean; /** Heure figée, ou `null` : les journées défilent. */ hour: number | null; quality: Quality }
@@ -38,7 +37,6 @@ function Install() {
 }
 
 export function AmbiencePanel({ value, onChange, onClose, progress, onProgress, onIntro, onTab }: { value: Ambience; onChange(a: Ambience): void; onClose(): void; progress: string; onProgress(): void; onIntro(): void; onTab(tab: Tab): void }) {
-  const [intro, keepIntro] = useState(wantsIntro)
   const { sound, volumes, hour, quality } = value
   return (
     <section className="panel ambience" aria-label={t('Réglages')} onKeyDown={(e) => e.key === 'Escape' && onClose()}>
@@ -62,7 +60,6 @@ export function AmbiencePanel({ value, onChange, onClose, progress, onProgress, 
         <div className="sliders" data-off={hour === null || undefined}><label><span>{t('Heure choisie')}<b>{hour === null ? '–' : clock(hour)}</b></span><input type="range" min="0" max="24" step="0.25" value={hour ?? 12} onChange={(e) => onChange({ ...value, hour: +e.target.value })} /></label></div>
         <div className="choice" role="group" aria-label={t('Heure')}>{MOMENTS.map(([h, name]) => <button key={name} aria-pressed={hour === h} onClick={() => onChange({ ...value, hour: h })}>{name}</button>)}</div>
         <h3>{t('Intro')}</h3>
-        <ul className="layers"><li><label className="show"><span><strong>{t("Jouer l'intro à l'arrivée")}</strong><small>{t('Une fois par visite')}</small></span><input type="checkbox" role="switch" checked={intro} onChange={() => { setIntro(!intro); keepIntro(!intro) }} /><i /></label></li></ul>
         <button className="setting" onClick={onIntro}><span>{t("Revoir l'intro maintenant")}</span><Icon name="play" size={18} /></button>
         <button className="quiet" onClick={() => onChange({ ...DEFAULT_AMBIENCE, quality })}>{t('Remettre le son et l’heure comme au début')}</button>
         <Install />

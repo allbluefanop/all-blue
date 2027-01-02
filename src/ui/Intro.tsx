@@ -7,14 +7,12 @@ import { Langs } from './Tongue.tsx'
 
 const KING = `${import.meta.env.BASE_URL}images/persos/roger-gold.webp`
 
-const SEEN = 'op-globe-intro-vue', OFF = 'op-globe-intro-non'
-const get = (s: () => Storage, k: string) => { try { return s().getItem(k) } catch { return null } }
-/** L'intro joue une fois par visite, sauf si le visiteur l'a coupée dans les réglages. */
-export const wantsIntro = () => !get(() => localStorage, OFF)
-export const introDue = () => wantsIntro() && !get(() => sessionStorage, SEEN)
+const SEEN = 'op-globe-intro-vue'
+const get = (k: string) => { try { return localStorage.getItem(k) } catch { return null } }
+/** L'intro ne joue qu'à la toute première visite : une progression déjà choisie prouve que le visiteur est déjà venu. Elle se revoit depuis les réglages. */
+export const introDue = () => !get(SEEN) && !get('op-globe-progress')
 /** À ne noter qu'une fois la progression choisie : recharger l'accueil ne doit pas faire perdre l'intro. */
-export const introSeen = () => { try { sessionStorage.setItem(SEEN, '1') } catch { /* navigation privée */ } }
-export const setIntro = (on: boolean) => { try { if (on) localStorage.removeItem(OFF); else localStorage.setItem(OFF, '1') } catch { /* navigation privée */ } }
+export const introSeen = () => { try { localStorage.setItem(SEEN, '1') } catch { /* navigation privée */ } }
 
 /** Durée de chaque plan avant le titre, en ms. Rien ici ne dépasse le premier chapitre. */
 const SHOTS = [2900, 4300, 3300]
