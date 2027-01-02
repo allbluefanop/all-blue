@@ -11,9 +11,9 @@
   "theme_color": "#0b2f86",
   "categories": ["entertainment", "books"],
   "icons": [
-    { "src": "icons/192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "icons/512.png", "sizes": "512x512", "type": "image/png" },
-    { "src": "icons/plein-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    { "src": "icons/chapeau-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/chapeau-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/chapeau-plein-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "screenshots": [{ "src": "images/apercu.jpg", "sizes": "1200x630", "type": "image/jpeg", "form_factor": "wide", "label": "ALL BLUE" }]
 }
