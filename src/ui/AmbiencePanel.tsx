@@ -1,7 +1,8 @@
 import { lang, t } from '../i18n/index.ts'
 import type { Quality } from '../globe/Globe.ts'
 import { DEFAULT_VOLUMES, type Volumes } from '../sound.ts'
-import { useState } from 'react'
+import { useState, useSyncExternalStore } from 'react'
+import { install, installWay, onInstall, type Way } from '../install.ts'
 import { Icon } from './Icon.tsx'
 import { SiteLinks } from './Site.tsx'
 import type { Tab } from './tabs.ts'
@@ -24,6 +25,17 @@ const SLIDERS: [Exclude<keyof Volumes, 'music'>, string][] = [['all', t('Volume 
 const MOMENTS: [number, string][] = [[6.2, t('Aube')], [12, t('Midi')], [19.6, t('Coucher')], [23, t('Nuit')]]
 const QUALITIES: [Quality, string, string][] = [['auto', t('Automatique'), t('La netteté suit la vitesse de ton appareil')], ['high', t('Belle'), t('Toujours nette, pour un ordinateur puissant')], ['light', t('Légère'), t('Sans ombres et moins nette : pour un petit appareil ou pour économiser la batterie')]]
 const clock = (h: number) => `${Math.floor(h) % 24}${lang === 'fr' ? ' h ' : ':'}${String(Math.round((h % 1) * 60) % 60).padStart(2, '0')}`
+
+const HOW: Record<Exclude<Way, 'button' | null>, string> = {
+  iphone: t("Dans Safari, touche le bouton Partager, puis « Sur l'écran d'accueil »."),
+  mac: t('Dans Safari, ouvre le menu Fichier, puis « Ajouter au Dock ».'),
+  menu: t("Ouvre le menu du navigateur, puis « Installer » ou « Ajouter à l'écran d'accueil »."),
+}
+function Install() {
+  const way = useSyncExternalStore(onInstall, installWay)
+  return way && <><h3>{t('Application')}</h3>
+    {way === 'button' ? <button className="setting" onClick={install}><span>{t('Installer ALL BLUE sur cet appareil')}</span><Icon name="plus" size={18} /></button> : <p className="hint">{HOW[way]}</p>}</>
+}
 
 export function AmbiencePanel({ value, onChange, onClose, progress, onProgress, onIntro, onTab }: { value: Ambience; onChange(a: Ambience): void; onClose(): void; progress: string; onProgress(): void; onIntro(): void; onTab(tab: Tab): void }) {
   const [intro, keepIntro] = useState(wantsIntro)
@@ -53,6 +65,7 @@ export function AmbiencePanel({ value, onChange, onClose, progress, onProgress, 
         <ul className="layers"><li><label className="show"><span><strong>{t("Jouer l'intro à l'arrivée")}</strong><small>{t('Une fois par visite')}</small></span><input type="checkbox" role="switch" checked={intro} onChange={() => { setIntro(!intro); keepIntro(!intro) }} /><i /></label></li></ul>
         <button className="setting" onClick={onIntro}><span>{t("Revoir l'intro maintenant")}</span><Icon name="play" size={18} /></button>
         <button className="quiet" onClick={() => onChange({ ...DEFAULT_AMBIENCE, quality })}>{t('Remettre le son et l’heure comme au début')}</button>
+        <Install />
         <h3>{t('Le site')}</h3>
         <SiteLinks onTab={onTab} />
       </div>
