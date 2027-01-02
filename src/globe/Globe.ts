@@ -146,7 +146,8 @@ export class Globe {
       overlay.append(el)
       this.markers.push({ place, el, pos: toVec(place.lon, place.lat, Math.max(0, placeAltitude(place)) + (place.id === 'gyojin' ? 0.12 : 0.05)), w: place.name.length * 7.4 + 30, island: null, asked: !place.size, built: !place.size, shown: false })
     }
-    this.scatter = createScattering(this.scene, overlay, (id) => this.ev.onSelect(id))
+    root.addEventListener('pointerdown', () => { if (this.gust !== null) { this.gust = null; this.flyWide() } }) // un appui passe la scène rejouée
+    this.scatter = createScattering(overlay, (id) => this.ev.onSelect(id))
     this.sunny.group.visible = false
     this.scene.add(this.sunny.group)
     this.sun.castShadow = !PHONE
@@ -246,7 +247,8 @@ export class Globe {
     if (shot === this.gustShot) return
     this.gustShot = shot
     const p = PLACE.get(shot === 'start' ? 'sabaody' : 'amazonlily')!
-    if (shot === 'wide') this.flyWide(); else this.camera.flyTo(p.lon, p.lat + 1, shot === 'start' ? 5 : 6)
+    const tall = this.size.h > this.size.w
+    if (shot === 'wide') this.camera.flyTo(tall ? 136 : 130, 1, tall ? 30 : 18); else if (shot === 'start') this.camera.flyTo(p.lon - (tall ? 1 : 3.5), p.lat + (tall ? 0 : 1.5), 6); else this.camera.flyTo(p.lon, p.lat + 1, 6)
   }
   private flyWide() { this.camera.flyTo(116, -3, 17 * Math.max(1, (1.1 * this.size.h) / this.size.w)) }
 
@@ -296,17 +298,17 @@ export class Globe {
     this.buildNext()
     this.warmUp()
     if (PHONE) this.closeUp()
-    this.sea = 0
+    let sea = 0
     for (const m of this.markers) if (m.island && m.built && m.shown) {
       const d = cam.position.distanceTo(m.pos), tall = R + 1.4 + (m.place.size ?? 0) * 0.3
       // Une île passée derrière l'horizon n'est pas dessinée
       m.island.group.visible = cam.position.angleTo(m.pos) < Math.acos(R / cam.position.length()) + Math.acos(R / tall) + 0.03
       if (!m.island.group.visible) { m.island.detail(99); continue }
-      if (m.place.id === 'gyojin') this.sea = 1 - smooth(6.6, 8.6, d) // la mer se referme quand on s'éloigne
+      if (m.place.id === 'gyojin' && !m.island.far) sea = PHONE ? 1 - smooth(5.6, 7.4, d) : 1 - smooth(6.6, 8.6, d) // la mer se referme quand on s'éloigne ; la version allégée n'a pas de fond marin à montrer
       m.island.detail(d * far)
       if (d * far < 9) m.island.update(now / 1000, s.limit)
     }
-    seaOpen.value = this.sea
+    seaOpen.value = this.sea = PHONE && sea ? this.sea + (sea - this.sea) * Math.min(1, dt * 3) : sea
     this.planet.open(this.hole, this.sea * HOLE.radius)
     const night = this.night = daylight(now / 1000, s.hour, this.sun, this.sky)
     nightFall.value = night
@@ -628,7 +630,7 @@ export class Globe {
   private labels(s: GlobeState) {
     const alt = this.camera.alt, taken: [number, number, number, number][] = []
     const lost = s.crews.has('mugiwara') && (!this.trip || this.trip.crew === 'mugiwara') ? straysAt(this.view, s.limit) : []
-    this.scatter.update({ lost, air: this.airborne(), limit: s.limit, alt, width: this.size.w, project: (v) => this.project(v) })
+    this.scatter.update({ lost, air: this.airborne(), limit: s.limit, cam: this.camera.cam, alt, size: this.size, project: (v) => this.project(v) })
     const maxPrio = alt < 7 ? 3 : alt < 15 ? 2 : 1
     const rank = (m: Marker) => (s.selected === m.place.id ? 0 : m.el.dataset.flag && m.el.dataset.flag !== 'extra' ? 0.5 : m.place.prio)
     const list = this.markers.map((m) => ({ m, k: rank(m), p: m.shown ? this.project(m.pos) : null }))

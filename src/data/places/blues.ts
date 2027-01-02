@@ -3,16 +3,16 @@ import type { Place } from '../types.ts'
 export const BLUES: Place[] = [
   { id: 'dawn', name: 'Île de Dawn', sea: 'East Blue', biome: 'plaine', lon: 168, lat: 34, size: 2.3, prio: 1, ch: 1, pos: 'repere',
     short: "L'île natale de Luffy : le paisible village de Fuchsia, la jungle du mont Corvo et, derrière ses murs, le royaume de Goa.",
-    facts: [['Villages', 'Fuchsia, Goa, Gray Terminal'], ['Maire de Fuchsia', 'Woop Slap'], ['Natif', 'Luffy']],
+    facts: [['Lieux', 'Fuchsia, Goa, Gray Terminal'], ['Maire de Fuchsia', 'Woop Slap'], ['Natif', 'Luffy']],
     lore: [
       { ch: 1, title: 'La promesse de Shanks', text: "Shanks et son équipage séjournent à Fuchsia, au bar de Makino. Luffy, sept ans, y mange par erreur le fruit du Gum-Gum. Shanks perd un bras en le sauvant d'un monstre marin et lui confie son chapeau de paille, à rendre le jour où il sera un grand pirate." },
       { ch: 1, title: 'Le départ', text: "Dix ans plus tard, Luffy quitte Fuchsia seul dans une petite barque et met au tapis le même monstre marin d'un seul coup de poing." },
       { ch: 583, title: 'Trois frères', text: "Garp confie Luffy à Dadan et à ses bandits du mont Corvo. Il y rencontre Ace, puis Sabo, un noble en fuite. Les trois garçons partagent une coupe de saké et deviennent frères." },
       { ch: 585, title: "L'incendie du Gray Terminal", text: "Pour la visite d'un Dragon céleste, la noblesse de Goa fait brûler la décharge où survivent les exclus. Les révolutionnaires de Dragon en évacuent une partie. Sabo prend la mer et son bateau est détruit : ses frères le croient mort." },
-      { ch: 1, title: 'Une ville triée', text: "Goa passe pour le plus beau royaume d'East Blue. Sa propreté repose sur la séparation : nobles au centre, déchets et pauvres hors des murs." },
+      { ch: 585, title: 'Une ville triée', text: "Goa passe pour le plus beau royaume d'East Blue. Sa propreté repose sur la séparation : nobles au centre, déchets et pauvres hors des murs." },
     ] },
   { id: 'shells', name: 'Shells Town', sea: 'East Blue', biome: 'forteresse', lon: 154, lat: 44.4, size: 1.3, prio: 2, ch: 2, pos: 'repere', marine: true,
-    short: "Une ville dominée par la 153e base de la Marine et par la tyrannie du capitaine Morgan.",
+    short: "Une ville dominée par la 153e base de la Marine et par la tyrannie du colonel Morgan.",
     facts: [['Base', '153e division'], ['Rencontre', 'Roronoa Zoro']],
     lore: [
       { ch: 3, title: 'Le chasseur de pirates', text: "Zoro est attaché dans la cour pour avoir protégé la petite Rika du loup d'Helmeppo, le fils du capitaine. Il doit tenir un mois en échange de sa vie, mais Helmeppo n'a jamais eu l'intention de respecter l'accord." },
@@ -50,7 +50,7 @@ export const BLUES: Place[] = [
     lore: [
       { ch: 50, title: 'Le plus fort sabreur du monde', text: "Dracule Mihawk arrive sur les traces de Don Krieg. Il bat Zoro avec un petit couteau, puis lui laisse la vie. Zoro jure à Luffy de ne plus jamais perdre." },
       { ch: 57, title: 'Quatre-vingt-cinq jours', text: "Naufragés sur un rocher, Zeff donne toute la nourriture à l'enfant Sanji et sacrifie sa propre jambe. Le Baratie naît de leur rêve commun : ne laisser personne mourir de faim en mer." },
-      { ch: 68, title: 'Les adieux', text: "Luffy brise l'armada de Krieg et son armure. Sanji part chercher All Blue, la mer légendaire où vivent tous les poissons du monde, et remercie Zeff en larmes." },
+      { ch: 68, title: 'Les adieux', text: "Luffy brise l'armure de Krieg à coups de poing et le bat. Sanji part chercher All Blue, la mer légendaire où vivent tous les poissons du monde, et remercie Zeff en larmes." },
     ] },
   { id: 'cocoyasi', name: 'Cocoyasi et Arlong Park', sea: 'East Blue', biome: 'plaine', lon: 52, lat: 34, size: 1.5, prio: 1, ch: 69, pos: 'estimee',
     short: "Le village des mandariniers de Nami, rançonné par l'homme-poisson Arlong depuis son parc.",
@@ -63,7 +63,7 @@ export const BLUES: Place[] = [
     ] },
   { id: 'loguetown', name: 'Loguetown', sea: 'East Blue', biome: 'ville', lon: 9.5, lat: 21, size: 1.6, prio: 1, ch: 96, pos: 'repere', marine: true,
     short: "La ville du commencement et de la fin : Gol D. Roger y est né et y a été exécuté.",
-    facts: [['Surnom', 'Ville du début et de la fin'], ['Marine', 'Capitaine Smoker'], ['Dernière escale avant', 'Grand Line']],
+    facts: [['Surnom', 'Ville du début et de la fin'], ['Marine', 'Colonel Smoker'], ['Dernière escale avant', 'Grand Line']],
     lore: [
       { ch: 1, title: 'La mort du Roi des Pirates', text: "Sur l'échafaud, Roger déclare que son trésor attend celui qui saura le trouver. Ces quelques mots ouvrent la Grande Ère de la piraterie." },
       { ch: 97, title: 'Les sabres de Zoro', text: "Zoro acquiert Yubashiri et le Sandai Kitetsu, un sabre maudit dont il défie la malédiction. Il y croise Tashigi, sosie de Kuina." },
@@ -96,7 +96,7 @@ export const BLUES: Place[] = [
   { id: 'lvneel', name: 'Royaume de Lvneel', sea: 'North Blue', biome: 'plaine', lon: -68, lat: 46, size: 1.6, prio: 3, ch: 227, pos: 'estimee',
     short: "La patrie de Norland, l'explorateur devenu malgré lui le héros d'un conte sur le mensonge.",
     lore: [
-      { ch: 227, title: 'Norland le menteur', text: "Il y a quatre siècles, Mont Blanc Norland raconte au roi une cité d'or. Au retour, elle a disparu. Il est exécuté et son histoire devient un conte pour enfants que Sanji connaît par cœur." },
+      { ch: 227, title: 'Norland le menteur', text: "Il y a quatre siècles, Montblanc Norland raconte au roi une cité d'or. Au retour, elle a disparu. Il est exécuté et son histoire devient un conte pour enfants que Sanji connaît par cœur." },
       { ch: 292, title: 'La vérité', text: "Norland n'a pas menti : une partie de l'île avait été projetée dans le ciel." },
     ] },
   { id: 'germa', name: 'Royaume de Germa', sea: 'North Blue', biome: 'navire', lon: -84, lat: 31, size: 1.5, prio: 2, ch: 832, pos: 'estimee',
@@ -137,7 +137,7 @@ export const BLUES: Place[] = [
   { id: 'kano', name: 'Pays de Kano', sea: 'West Blue', biome: 'ville', lon: -95, lat: -31, size: 1.8, prio: 3, ch: 704, pos: 'estimee',
     short: "Le pays de la flotte Happo et de son art martial, le Hasshoken.",
     lore: [
-      { ch: 704, title: 'La flotte Happo', text: "Don Chinjao, son douzième chef, y a régné sur un trésor scellé sous la glace. Un coup de poing de Garp a déformé son crâne pointu et l'en a privé." },
+      { ch: 704, title: 'La flotte Happo', text: "Don Chinjao, son douzième chef, cachait son trésor sous une couche de glace que seul son crâne pointu pouvait fendre. Un coup de poing de Garp lui a aplati la tête : il n'a plus jamais pu l'ouvrir." },
       { ch: 800, title: 'Sous le drapeau de Luffy', text: "Sai, le treizième chef, fait partie des sept capitaines qui fondent la Grande Flotte du Chapeau de Paille." },
     ] },
   { id: 'godvalley', name: 'God Valley', sea: 'West Blue', biome: 'roche', lon: -118, lat: -36, size: 1.8, prio: 1, ch: 957, pos: 'estimee',

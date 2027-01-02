@@ -40,7 +40,7 @@ export const IMAGES: Record<string, PlaceImage[]> = {
   ],
   loguetown: [
     { src: 'loguetown-45.webp', ep: 45, ch: 96, alt: "Usopp montre à Luffy sa toute première prime" },
-    { src: 'loguetown-48.webp', ep: 48, ch: 99, alt: "Le capitaine Smoker" },
+    { src: 'loguetown-48.webp', ep: 48, ch: 99, alt: "Le colonel Smoker" },
     { src: 'loguetown-400.webp', ep: 400, ch: 508, alt: "Gol D. Roger mené à l'échafaud" },
   ],
   twincape: [
@@ -152,7 +152,7 @@ export const IMAGES: Record<string, PlaceImage[]> = {
   ],
   onigashima: [
     { src: 'onigashima-1051.webp', ep: 1051, ch: 1033, alt: "Luffy face à Kaido sous la lune" },
-    { src: 'onigashima-1071.webp', ep: 1071, ch: 1048, alt: "Le Gear 5" },
+    { src: 'onigashima-1071.webp', ep: 1071, ch: 1048, alt: "Le Gear Fifth" },
   ],
   godvalley: [
     { src: 'godvalley-958.webp', ep: 958, ch: 963, alt: "Garp raconte le passé" },
@@ -181,7 +181,7 @@ export const IMAGES: Record<string, PlaceImage[]> = {
     { src: 'sorbet-1131.webp', ep: 1131, ch: 1104, alt: "Kuma jeune" },
   ],
   elbaph: [
-    { src: 'elbaph-1161.webp', ep: 1161, ch: 1134, alt: "Luffy en Gear 4 face à Loki" },
+    { src: 'elbaph-1161.webp', ep: 1161, ch: 1134, alt: "Luffy en Gear Fourth face à Loki" },
     { src: 'elbaph-1165.webp', ep: 1165, ch: 1138, alt: "L'équipage en tenue de guerriers" },
   ],
   warship: [

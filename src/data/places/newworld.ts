@@ -70,7 +70,7 @@ export const NEW_WORLD: Place[] = [
       { ch: 827, title: 'Un pays de toutes les races', text: "Toutes les espèces y vivent ensemble, sauf les géants. En échange, chacun cède régulièrement un mois de sa vie pour animer les objets et les maisons." },
       { ch: 844, title: 'Le repas refusé', text: "Sanji frappe Luffy pour le protéger. Luffy jure de ne rien manger d'autre que sa cuisine et l'attend." },
       { ch: 851, title: 'La mariée aux trois yeux', text: "Pudding joue la fiancée aimante mais doit abattre Sanji à l'autel. Il la désarme en trouvant son troisième œil magnifique." },
-      { ch: 866, title: 'Mère Carmel', text: "La portraitiste que Big Mom adore depuis l'enfance vendait des orphelins au Gouvernement. Elle disparaît pendant un repas d'anniversaire de Linlin." },
+      { ch: 866, title: 'Mère Carmel', text: "Big Mom garde toujours près d'elle le portrait de mère Carmel, qui l'a élevée. Mais cette femme vendait des orphelins au Gouvernement. Elle disparaît pendant un repas d'anniversaire de Linlin." },
       { ch: 863, title: "L'exploit de Brook", text: "Pendant que Pedro fait diversion, Brook tient tête à l'Impératrice et ressort avec les copies des Ponéglyphes." },
     ] },
   { id: 'cacao', name: 'Île de Cacao', sea: 'Nouveau Monde', biome: 'gateau', lon: -129, lat: -5.3, size: 1.1, prio: 3, ch: 828, pos: 'repere', territory: { who: 'Big Mom', ch: 828 },

@@ -27,7 +27,7 @@ export function createPlanet(): Planet {
       fragmentShader: /* glsl */ `
 uniform float uTime, uAlt, uNight; uniform vec3 uLight; uniform vec4 uHole; varying vec3 vP, vN, vV; ${NOISE}
 void main(){
-  float hd=uHole.w>0.?degrees(acos(clamp(dot(vP,uHole.xyz),-1.,1.)))-uHole.w:99.; if(hd<0.) discard;
+  float hd=uHole.w>0.?degrees(acos(clamp(dot(normalize(vP),uHole.xyz),-1.,1.)))-uHole.w:99.; if(hd<0.) discard;
   float lat=degrees(asin(clamp(vP.y,-1.,1.))), lon=degrees(atan(vP.x,vP.z));
   float wob=(fbm(vP*9.)-.5)*1.6, a=abs(lat+wob);
   // Teinte propre à chaque Blue

@@ -6,7 +6,7 @@ export const PARADISE: Place[] = [
     facts: [['Rôle', "Entrée principale de Grand Line"], ['Courants', 'East, West, North et South Blue']],
     lore: [
       { ch: 101, title: 'Une mer qui grimpe', text: "Quatre canaux mènent au sommet, où les courants se rejoignent. Un navire qui rate l'entrée se fracasse contre Red Line." },
-      { ch: 101, title: 'Pourquoi passer par là', text: "Grand Line est bordée par les Calm Belts, sans vent ni courant, et peuplées de monstres marins géants. Sans coque en granit marin, la montagne reste la voie praticable." },
+      { ch: 101, title: 'Pourquoi passer par là', text: "Grand Line est bordée des deux côtés par Calm Belt, une mer sans vent ni courant où nichent des monstres géants. Pour un navire sans coque en granit marin, la montagne est le seul vrai passage." },
     ] },
   { id: 'twincape', name: 'Cap des Jumeaux', sea: 'Paradise', biome: 'roche', lon: 4.5, lat: 2, size: 0.8, prio: 2, ch: 102, pos: 'repere',
     short: "Le premier bout de terre de Grand Line, avec son phare, son gardien et une baleine qui attend.",
@@ -48,13 +48,13 @@ export const PARADISE: Place[] = [
       { ch: 161, title: 'La pluie volée', text: "La poudre Dance Powder force la pluie ici et en prive les régions voisines. On accuse le roi Cobra. En réalité, Crocodile a tout organisé pour dresser le peuple contre lui." },
       { ch: 179, title: 'Trois défaites', text: "Luffy est d'abord transpercé et enseveli à Rainbase, puis vidé de son eau. Il revient avec un tonneau d'eau, puis avec son propre sang, et finit par projeter Crocodile à travers la roche." },
       { ch: 202, title: 'Pluton', text: "Crocodile convoite le royaume pour l'Arme Antique dont parle le Ponéglyphe du tombeau. Robin refuse de le traduire fidèlement." },
-      { ch: 208, title: "Le gardien d'Alabasta", text: "Pell emporte dans le ciel la bombe destinée à la place d'Alubarna. Le royaume lui élève une tombe. Il a pourtant survécu." },
+      { ch: 217, title: "Le gardien d'Alabasta", text: "Pell emporte dans le ciel la bombe destinée à la place d'Alubarna. Le royaume lui élève une tombe. Il a pourtant survécu." },
       { ch: 216, title: 'La marque des compagnons', text: "Vivi choisit son peuple. L'équipage, dos tourné pour ne pas la compromettre, lève un bras marqué d'une croix : le signe de leur amitié." },
-      { ch: 1084, title: 'La reine Lili', text: "À la Rêverie, Cobra interroge les Cinq Doyens sur son ancêtre Lili, seule des fondateurs à avoir refusé de vivre à Marie-Joie. Il apprend son nom complet, Nefertari D. Lili, et est tué." },
+      { ch: 1085, title: 'La reine Lili', text: "À la Rêverie, Cobra interroge les Cinq Doyens sur son ancêtre Lili, seule des fondateurs à avoir refusé de vivre à Marie-Joie. Il apprend son nom complet, Nefertari D. Lili, et est tué." },
     ] },
   { id: 'jaya', name: 'Jaya', sea: 'Paradise', biome: 'jungle', lon: 74, lat: -2, size: 1.9, prio: 1, ch: 222, pos: 'estimee',
     short: "Une île coupée en deux : la ville sans loi de Mock Town et la forêt où vit un rêveur moqué.",
-    facts: [['Ville', 'Mock Town'], ['Résident', 'Mont Blanc Cricket']],
+    facts: [['Ville', 'Mock Town'], ['Résident', 'Montblanc Cricket']],
     lore: [
       { ch: 224, title: 'Les rêves des hommes', text: "Bellamy se moque de ceux qui croient aux îles célestes. Luffy et Zoro encaissent sans répondre. Un inconnu édenté leur crie que les rêves des hommes ne finissent jamais." },
       { ch: 227, title: "L'homme face à la légende", text: "Descendant de Norland, Cricket plonge chaque jour pour trancher la question de la cité d'or. Il aide l'équipage à atteindre le ciel." },
@@ -64,7 +64,7 @@ export const PARADISE: Place[] = [
     ] },
   { id: 'skypiea', name: 'Skypiea', sea: 'Paradise', biome: 'nuage', lon: 81, lat: 3.5, size: 2.6, prio: 1, ch: 237, pos: 'repere', level: { kind: 'ciel', label: '10 000 m au-dessus de la mer' },
     short: "Une terre au-dessus des nuages, gouvernée par un homme qui se prend pour Dieu.",
-    facts: [['Mer', 'Mer Blanche'], ['Lieux', 'Angel Island, Upper Yard'], ['Dieu', 'Ener, puis Gan Forr', 302]],
+    facts: [['Mer', 'Mer Blanche'], ['Lieux', 'Angel Island, Upper Yard'], ['Dieu', 'Ener, puis Gan Fall', 302]],
     lore: [
       { ch: 253, title: 'Upper Yard', text: "La terre sacrée des anges est un morceau de Jaya. Le Knock-Up Stream l'a projeté dans le ciel il y a quatre cents ans avec la cité de Shandora." },
       { ch: 287, title: 'Norland et Calgara', text: "Norland sauve les Shandias d'une épidémie et devient l'ami de leur guerrier Calgara. La cloche devait guider son retour, mais l'île s'est envolée. Leurs descendants se battent depuis pour leur terre." },
@@ -109,7 +109,7 @@ export const PARADISE: Place[] = [
     short: "Le plus grand navire du monde, perdu dans la brume du Triangle de Florian et peuplé de zombies.",
     facts: [['Zone', 'Triangle de Florian'], ['Maître', 'Gecko Moria', 449], ['Origine', 'West Blue']],
     lore: [
-      { ch: 456, title: "Une armée d'ombres", text: "Moria coupe l'ombre des vivants et la coud dans des cadavres réparés par le docteur Hogback. Les victimes brûlent au soleil. Celle de Luffy anime le géant Oars." },
+      { ch: 456, title: "Une armée d'ombres", text: "Moria coupe l'ombre des vivants et la coud dans des cadavres réparés par le docteur Hogback. Les victimes brûlent au soleil. Celle de Luffy anime le géant Oz." },
       { ch: 459, title: 'La peur de Moria', text: "Ancien rival de Kaido, Moria a perdu tout son équipage dans le Nouveau Monde. Il en a conclu que des compagnons déjà morts ne peuvent plus mourir." },
       { ch: 485, title: "« Il ne s'est rien passé »", text: "Kuma accepte d'épargner Luffy si quelqu'un porte sa douleur. Zoro la prend, reste debout couvert de sang et n'en dit rien." },
       { ch: 488, title: 'Le Bon Rhum de Binks', text: "Brook a joué la dernière chanson de son équipage mourant et l'a enregistrée pour Laboon. Il devient le musicien que Luffy attendait depuis le début." },

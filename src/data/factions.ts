@@ -11,7 +11,7 @@ export const FACTIONS: Crowd[] = [
       { ch: 438, title: "Une place qui se mérite", text: "Zoro veille aux règles : on ne quitte pas l'équipage pour revenir sans s'excuser. Les deux qui sont partis, Usopp et Sanji, ont dû le dire tout haut." },
       { ch: 597, title: "Deux ans séparés", text: "Kuma les a envoyés là où chacun pouvait devenir plus fort. Ils se retrouvent le jour dit." },
       { ch: 977, title: "Chacun à sa place", text: "Une navigatrice, un cuisinier, un médecin, un charpentier, un musicien, un timonier : Luffy n'a pas choisi des soldats, mais de quoi vivre ensemble en mer." },
-      { ch: 1058, title: "Tous recherchés", text: "Après Wano, les dix primes dépassent huit milliards au total. Celle de Chopper reste à mille berries." },
+      { ch: 1058, title: "Tous recherchés", text: "Après Wano, les dix primes dépassent huit milliards au total. Celle de Chopper reste à mille berrys." },
     ] },
   { id: "roger", ch: 506, title: "L'équipage de Roger", place: "laughtale", folk: ["roger", "rayleigh", "gabanscopper", "crocus", "oden", "shanks", "baggy"], since: {"oden": 966}, intro: "Les seuls à avoir conquis Grand Line jusqu'au bout. Ils se sont séparés au sommet de leur gloire.", img: pic("laughtale-968"),
     facts: [{ ch: 506, k: "À sa tête", v: "Gol D. Roger" }, { ch: 506, k: "Son navire", v: "L'Oro Jackson" }, { ch: 506, k: "Son but", v: "Faire le tour du monde" }], parts: [
@@ -37,7 +37,7 @@ export const FACTIONS: Crowd[] = [
     ] },
   { id: "shanks", ch: 1, title: "L'équipage du Roux", place: "elbaph", group: "shanks", folk: ["shanks", "benbeckman", "luckyroo", "yasopp"], intro: "Un équipage qui boit, qui rit, et dont le monde entier surveille le moindre mouvement.", img: pic("marineford-489"),
     facts: [{ ch: 1, k: "À sa tête", v: "Shanks" }, { ch: 1, k: "Son navire", v: "Le Red Force" }, { ch: 1054, k: "Son but", v: "Trouver le One Piece, depuis la victoire de Luffy" }], parts: [
-      { ch: 1, title: "Trois hommes de tête", text: "Ben Beckman, le second au fusil, Lucky Roux, toujours un gigot en main, et Yasopp, le tireur et père d'Usopp." },
+      { ch: 1, title: "Trois hommes de tête", text: "Ben Beckman, le second au fusil, Lucky Roo, toujours un gigot en main, et Yasopp, le tireur et père d'Usopp." },
       { ch: 580, title: "L'équilibre", text: "Avant la guerre, Shanks arrête Kaido, puis arrive à Marineford avec son navire intact dès le lendemain." },
       { ch: 1054, title: "La course", text: "Il annonce à ses hommes qu'il est temps d'aller chercher le One Piece." },
       { ch: 1054, title: "Petit et redouté", text: "C'est l'équipage d'Empereur le moins nombreux, mais le plus équilibré. Aucun de ses officiers n'a de faiblesse évidente." },
@@ -47,10 +47,10 @@ export const FACTIONS: Crowd[] = [
       { ch: 234, title: "Cinq hommes sur un radeau", text: "Burgess le lutteur, Van Augur le tireur, Laffitte, Doc Q et son cheval malade. Voilà tout l'équipage au début.", img: pic("hist/151") },
       { ch: 576, title: "Le recrutement", text: "Teach a laissé les détenus du sixième étage s'entretuer. Shiliew et quatre survivants l'ont suivi à Marineford." },
       { ch: 925, title: "Les chasseurs de pouvoirs", text: "Ils tuent des mangeurs de fruits pour reprendre leurs pouvoirs. Leur île devient le repaire de tous les pirates." },
-      { ch: 1063, title: "Dix capitaines géants", text: "Chacun commande un navire, et presque tous ont reçu un fruit. L'ancien amiral Kuzan est l'un d'eux." },
+      { ch: 1063, title: "Dix capitaines titanesques", text: "Chacun commande un navire, et presque tous ont reçu un fruit. L'ancien amiral Kuzan est l'un d'eux." },
     ] },
   { id: "bigmom", ch: 651, title: "L'équipage de Big Mom", place: "wholecake", group: "bigmom", folk: ["bigmom", "katakuri", "smoothie", "cracker", "perospero", "brulee", "pudding", "streusen"], intro: "Une famille de quatre-vingt-cinq enfants et de quarante-trois maris, où l'on se marie sur ordre.", img: pic("wholecake-795"),
-    facts: [{ ch: 651, k: "À sa tête", v: "Charlotte Linlin, dite Big Mom" }, { ch: 827, k: "Son repaire", v: "Totto Land, trente-cinq îles autour de Whole Cake" }, { ch: 827, k: "Son but", v: "Réunir tous les peuples du monde à une même table" }], parts: [
+    facts: [{ ch: 651, k: "À sa tête", v: "Charlotte Linlin, dite Big Mom" }, { ch: 827, k: "Son repaire", v: "Totto Land, trente-quatre îles autour de Whole Cake" }, { ch: 827, k: "Son but", v: "Réunir tous les peuples du monde à une même table" }], parts: [
       { ch: 827, title: "Le prix de la paix", text: "Chaque habitant donne un mois de sa vie tous les six mois. Ces morceaux d'âme font vivre les arbres, les portes et les gâteaux." },
       { ch: 827, title: "Une famille avant tout", text: "Presque tous les officiers sont ses enfants. Chacun gouverne une île, et chaque mariage sert à gagner un nouvel allié." },
       { ch: 846, title: "Trois généraux", text: "Katakuri, Smoothie et Cracker commandent l'armée. Le reste de la fratrie gouverne les îles comme ministres." },
@@ -91,7 +91,7 @@ export const FACTIONS: Crowd[] = [
       { ch: 801, title: "La fin", text: "La famille est arrêtée avec lui. La plupart de ses cadres partent en prison." },
     ] },
   { id: "cross", ch: 1056, title: "La Cross Guild", place: "karaibari", folk: ["baggy", "mihawk", "crocodile", "dazbones", "alvida", "galdino"], intro: "Deux des hommes les plus dangereux du monde, et le clown qu'on prend pour leur chef.", img: pic("karaibari-1086"),
-    facts: [{ ch: 1056, k: "À sa tête", v: "Baggy sur l'affiche, Crocodile et Mihawk en vérité" }, { ch: 1058, k: "Son repaire", v: "Karaï Bari" }, { ch: 1056, k: "Son but", v: "Mettre la Marine à prix" }], parts: [
+    facts: [{ ch: 1056, k: "À sa tête", v: "Baggy sur l'affiche, Crocodile et Mihawk en vérité" }, { ch: 1058, k: "Son repaire", v: "Karai Bari" }, { ch: 1056, k: "Son but", v: "Mettre la Marine à prix" }], parts: [
       { ch: 1058, title: "Un malentendu", text: "Crocodile prête de l'argent à Baggy et fonde sa société avec Mihawk. Les hommes du clown font une affiche où il trône au milieu. Le monde y croit." },
       { ch: 1058, title: "Des primes sur les marines", text: "Le principe est simple : plus un marine est gradé, plus sa tête rapporte. Pour la première fois, ce sont les chasseurs qu'on chasse." },
       { ch: 1082, title: "Le rêve de Baggy", text: "Battu et humilié, Baggy crie enfin ce qu'il veut depuis l'enfance : le One Piece. Ses hommes le suivent." },
@@ -102,7 +102,7 @@ export const FACTIONS: Crowd[] = [
       { ch: 155, title: "Utopia", text: "Voler la pluie, armer les rebelles, se faire passer pour l'armée du roi : le plan a pris des années." },
       { ch: 217, title: "Après la chute", text: "Plusieurs agents arrêtés s'évadent ensuite, mais Crocodile et Mr. 1 restent dans leur cellule. Robin, elle, monte à bord du Merry." },
     ] },
-  { id: "kuja", ch: 514, title: "Les pirates Kuja", place: "amazonlily", group: "kuja", folk: ["hancock", "sandersonia", "marigold", "gloriosa", "marguerite"], intro: "Des guerrières d'élite et leur impératrice, tirées par des serpents de mer.", img: pic("amazonlily-409"),
+  { id: "kuja", ch: 514, title: "Les pirates Kuja", place: "amazonlily", group: "kuja", folk: ["hancock", "sandersonia", "marigold", "gloriosa", "marguerite"], intro: "Des guerrières d'élite et leur impératrice, sur un navire tiré par des serpents de mer.", img: pic("amazonlily-409"),
     facts: [{ ch: 516, k: "À sa tête", v: "Boa Hancock" }, { ch: 516, k: "Son navire", v: "Le Perfume Yuda" }, { ch: 514, k: "Son but", v: "Piller, et rapporter à l'île ce qui lui manque" }], parts: [
       { ch: 514, title: "Une impératrice pirate", text: "Devenue Grande Corsaire à dix-huit ans, Hancock a ainsi éloigné la Marine de l'île." },
       { ch: 524, title: "Nées guerrières", text: "Sur l'île, chaque fille apprend à se battre. Les flèches des Kuja, chargées de Haki, percent la pierre." },
@@ -140,7 +140,7 @@ export const FACTIONS: Crowd[] = [
       { ch: 1106, title: "Le retour", text: "Un siècle après, ils reprennent la mer ensemble pour aller chercher Luffy à Egghead." },
     ] },
   { id: "sword", ch: 956, title: "SWORD", place: "hachinosu", folk: ["koby", "helmeppo", "drake", "grus", "hibari", "kujaku"], since: {"koby": 1080, "helmeppo": 1080, "grus": 1080, "hibari": 1080, "kujaku": 1080}, intro: "Une unité secrète de la Marine. Ses membres ont déjà rendu leur insigne.", img: pic("hist/1122"),
-    facts: [{ ch: 956, k: "À sa tête", v: "X. Drake, infiltré chez Kaido" }, { ch: 1080, k: "Son but", v: "Agir quand la Marine n'en a pas le droit" }], parts: [
+    facts: [{ ch: 956, k: "À sa tête", v: "X Drake, infiltré chez Kaido" }, { ch: 1080, k: "Son but", v: "Agir quand la Marine n'en a pas le droit" }], parts: [
       { ch: 956, title: "L'espion", text: "Drake a quitté la Marine et rejoint Kaido. C'était une mission." },
       { ch: 1080, title: "Ni aidés, ni retenus", text: "Ils peuvent combattre un Empereur sans ordre. En échange, la Marine peut les abandonner. Koby en fait l'expérience." },
       { ch: 1088, title: "Sauver Koby", text: "Quand Barbe Noire enlève Koby, la Marine ne bouge pas. Ses camarades de SWORD partent le chercher, avec Garp." },

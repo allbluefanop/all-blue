@@ -20,7 +20,7 @@ export const CHARACTERS: Character[] = [
   { id: 'luffy', name: 'Monkey D. Luffy', face: 'primes/luffy', role: 'Capitaine du Chapeau de Paille', ch: 1,
     past: [
       { ch: 1, text: "Il grandit à Fuchsia, fasciné par Shanks. Le jour où le pirate perd un bras pour le sauver, Luffy hérite de son chapeau et d'une promesse à tenir." },
-      { ch: 96, text: "Sa première prime est de trente millions de berries. Il la reçoit après avoir battu Arlong, et l'accroche avec fierté." },
+      { ch: 96, text: "Sa première prime est de trente millions de berrys. Il la reçoit après avoir battu Arlong, et l'accroche avec fierté." },
       { ch: 430, text: "Pour reprendre Robin, il déclare la guerre au Gouvernement mondial en faisant brûler son drapeau." },
       { ch: 507, text: "Il ne veut pas dominer. Pour lui, le Roi des Pirates est la personne la plus libre au monde. Il refuse même qu'on lui dise où se trouve le trésor." },
       { ch: 574, text: "La mort d'Ace le brise. Il comprend qu'il est trop faible et sépare son équipage deux ans pour s'entraîner." },
@@ -128,7 +128,7 @@ export const CHARACTERS: Character[] = [
     ],
     powers: [
       { ch: 436, text: "Un corps d'acier plein d'armes, qui fonctionne au cola." },
-      { ch: 636, text: "Le Général Franky, un robot né de deux véhicules du Sunny." },
+      { ch: 662, text: "Le General Franky, un robot né de deux véhicules du Sunny." },
     ] },
   { id: 'brook', name: 'Brook', face: 'primes/brook', role: 'Musicien', ch: 442, skip: [SOLO], places: [['namakura', 524]],
     past: [
@@ -136,7 +136,7 @@ export const CHARACTERS: Character[] = [
       { ch: 488, text: "Son équipage est mort en jouant le Bon Rhum de Binks. Il a gardé l'enregistrement pour Laboon, la baleine qui les attend." },
       { ch: 489, text: "Moria lui avait volé son ombre : le soleil pouvait le tuer. Une fois libre, il rejoint l'équipage pour tenir sa promesse à Laboon." },
       { ch: 598, text: "Pendant les deux ans, il devient une star mondiale, Soul King, et arrête sa tournée le jour où Luffy revient." },
-      { ch: 1180, text: "Avant d'être pirate, il servait le royaume d'Esperia et enseignait l'escrime à la princesse Shuri. Il l'a reconnue sous le nom de Gunko, chevalier de Marie-Joie." },
+      { ch: 1183, text: "Avant d'être pirate, il servait le royaume d'Esperia et enseignait l'escrime à la princesse Shuri. Il l'a reconnue sous le nom de Gunko, chevalière divine de Marie-Joie." },
     ],
     powers: [
       { ch: 442, text: "Il est si léger qu'il court sur l'eau, et dégaine plus vite que l'œil." },
@@ -269,7 +269,7 @@ export const CHARACTERS: Character[] = [
     past: [
       { ch: 795, text: "Il cherche une mort digne de lui et ne la trouve pas." },
       { ch: 1049, text: "Vendu enfant à la Marine par son propre pays, il s'est échappé encore et encore. Il ne croyait qu'à la force. Il attendait Joy Boy, l'homme qui le vaincrait." },
-      { ch: 1057, text: "Luffy le combat cinq fois et finit par l'abattre au-dessus de la Capitale des Fleurs. Kaido tombe au fond de la terre." },
+      { ch: 1057, text: "Luffy perd plusieurs fois contre lui et finit par l'abattre au-dessus de la Capitale des Fleurs. Kaido tombe au fond de la terre." },
       { ch: 1096, text: "Il doit son pouvoir à Big Mom, qui lui a donné le fruit à God Valley." },
     ],
     powers: [{ ch: 921, text: "Il devient un dragon azur gigantesque, dont le souffle rase les montagnes." }, { ch: 1010, text: "Il couvre ses coups de Haki des Rois." }] },
@@ -326,8 +326,8 @@ export const CHARACTERS: Character[] = [
       { ch: 960, text: "Il était trop grand pour Wano. Banni de la capitale, il réunit autour de lui une bande de brigands qui deviendront ses vassaux." },
       { ch: 964, text: "Il s'accroche trois jours à la chaîne d'un navire pour rejoindre Barbe Blanche, puis suit Roger jusqu'au bout du monde." },
       { ch: 969, text: "Pendant cinq ans, il danse presque nu dans les rues. Son peuple le croit fou. Il achetait ainsi la vie d'otages." },
+      { ch: 971, text: "Il tient une heure debout dans l'huile bouillante en portant ses neuf vassaux à bout de bras, pour leur sauver la vie." },
       { ch: 972, text: "Il meurt en demandant une chose : qu'on ouvre Wano, pour le jour où viendra Joy Boy." },
-      { ch: 1057, text: "Il tient une heure debout dans l'huile bouillante en portant ses neuf vassaux à bout de bras, pour leur sauver la vie." },
     ],
     powers: [{ ch: 970, text: "Avec ses deux sabres, il est le seul à avoir laissé une cicatrice à Kaido." }] },
   { id: 'yamato', name: 'Yamato', face: 'persos/yamato', role: 'Fils de Kaido', ch: 983, places: [['onigashima', 983], ['wano', 1051]],
@@ -342,7 +342,7 @@ export const CHARACTERS: Character[] = [
     past: [
       { ch: 513, text: "Il fait disparaître l'équipage de Luffy, sans un mot d'explication." },
       { ch: 603, text: "C'était un sauvetage : il a envoyé chacun à l'endroit où il deviendrait plus fort, puis a gardé le Sunny." },
-      { ch: 1096, text: "L'un des derniers Buccaneers, réduit en esclavage dans son enfance, il a passé sa vie à prendre la douleur des autres." },
+      { ch: 1096, text: "L'un des derniers Boucaniers, réduit en esclavage dans son enfance, il a passé sa vie à prendre la douleur des autres." },
       { ch: 1100, text: "Pour guérir Bonney, il a tout donné : son titre, son corps, ses souvenirs." },
       { ch: 1103, text: "Vidé de sa conscience, il traverse quand même le monde pour s'interposer devant elle." },
     ],
@@ -398,7 +398,7 @@ export const CHARACTERS: Character[] = [
     powers: [{ ch: 1150, text: "Imu prend le contrôle à distance de ceux qui ont accepté son pacte." }] },
   { id: 'joyboy', name: 'Joy Boy', face: 'persos/joy-boy', role: "Un nom du siècle oublié", titles: [[1114, 'Le premier pirate']], ch: 628, places: [['gyojin', 628], ['laughtale', 967], ['egghead', 1122]],
     past: [
-      { ch: 628, text: "Il a laissé une lettre d'excuses à l'Île des Hommes-Poissons, pour une promesse qu'il n'a pas pu tenir." },
+      { ch: 628, text: "Il a laissé une lettre d'excuses à l'île des Hommes-Poissons, pour une promesse qu'il n'a pas pu tenir." },
       { ch: 967, text: "C'est lui qui a laissé le trésor de Laugh Tale." },
       { ch: 1057, text: "On retrouve son nom partout où le siècle oublié a laissé une trace. Quand Luffy éveille son fruit, Zunesha dit que Joy Boy est revenu." },
       { ch: 1114, text: "Il vivait pendant le siècle oublié et combattait la future alliance du Gouvernement mondial." },

@@ -15,7 +15,7 @@ export const TALES: Record<string, Record<string, Tale>> = {
     'shells@3': { mer: [2, "Un tourbillon avale la barque. Luffy dérive dans un tonneau et se réveille chez la pirate Alvida. Il y libère Koby, un mousse craintif qui rêve d'entrer dans la Marine."], story: [
       [3, "Dans la cour de la base, un homme est attaché depuis des jours. Roronoa Zoro, le chasseur de pirates, doit tenir un mois pour retrouver sa liberté. Luffy a déjà décidé d'en faire son premier compagnon."],
       [5, "Zoro a fait une promesse à une amie disparue : son nom montera jusqu'au ciel, celui du plus grand sabreur du monde. Luffy lui rapporte ses trois sabres sous les balles."],
-      [7, "Le capitaine Morgan tombe, et ses propres soldats en pleurent de joie. Koby s'engage dans la Marine. Il a choisi son camp, et Luffy a trouvé son sabreur."],
+      [7, "Le colonel Morgan tombe, et ses propres soldats en pleurent de joie. Koby s'engage dans la Marine. Il a choisi son camp, et Luffy a trouvé son sabreur."],
     ] },
     'orange@8': { mer: [8, "Affamé, Luffy s'étire pour attraper un oiseau. L'oiseau est bien plus gros que prévu, et c'est lui qui emporte le capitaine vers la terre la plus proche."], story: [
       [9, "Une ville vide, des maisons éventrées. Le pirate Baggy le Clown s'y est installé. Une voleuse nommée Nami lui a pris sa carte de Grand Line et se sert de Luffy pour s'en tirer."],
@@ -49,7 +49,7 @@ export const TALES: Record<string, Record<string, Tale>> = {
     ] },
     'loguetown@96': { mer: [96, "Un avis de recherche tombe du journal : trente millions de berrys pour la tête de Luffy, la plus haute prime d'East Blue. Il est ravi. Usopp aussi : on voit l'arrière de son crâne."], story: [
       [96, "Ici est né et mort Gol D. Roger, le Roi des Pirates. Avant Grand Line, Luffy veut voir une chose : l'échafaud d'où tout est parti."],
-      [99, "Baggy l'y attend. La lame s'abat. Luffy sourit : « Désolé, je suis mort. » La foudre frappe l'échafaud au même instant. Le capitaine Smoker n'a vu ce sourire qu'une fois, sur le visage de Roger."],
+      [99, "Baggy l'y attend. La lame s'abat. Luffy sourit : « Désolé, je suis mort. » La foudre frappe l'échafaud au même instant. Le colonel Smoker n'a vu ce sourire qu'une fois, sur le visage de Roger."],
       [100, "Smoker tient Luffy au sol. Une main l'arrête, celle de Dragon, l'homme le plus recherché du monde. Une bourrasque couvre la fuite de l'équipage."],
     ] },
     'reverse@101': { mer: [100, "Sous la tempête, cinq pieds se posent sur un tonneau. Trouver All Blue. Devenir le Roi des Pirates. Devenir le plus grand sabreur. Dessiner la carte du monde. Devenir un brave guerrier des mers."], story: [
@@ -71,7 +71,7 @@ export const TALES: Record<string, Record<string, Tale>> = {
     'littlegarden@115': { story: [
       [116, "Une jungle d'un autre âge, avec ses dinosaures. Deux géants d'Elbaph, Dorry et Brogy, s'y battent en duel depuis cent ans. Ils en ont oublié la raison, jamais l'honneur."],
       [121, "Mr. 3 profite du duel pour piéger l'équipage. Il change Nami, Zoro et Vivi en statues de cire, et fausse un combat resté pur pendant un siècle."],
-      [127, "Usopp, Luffy et le canard Karoo mettent le feu à la cire. Sanji, lui, répond au téléphone et se fait passer pour Mr. 3. Crocodile les croit morts."],
+      [127, "Usopp, Luffy et le canard Carue mettent le feu à la cire. Sanji, lui, répond au téléphone et se fait passer pour Mr. 3. Crocodile les croit morts."],
       [129, "« Allez tout droit. » Un poisson grand comme une île ouvre la gueule devant le Merry. D'un seul coup, les deux géants tranchent la bête et la mer avec elle."],
     ] },
     'drum@132': { mer: [130, "Nami s'effondre, brûlante de fièvre. Alabasta attendra. Vivi le décide elle-même : le plus rapide des navires est celui dont la navigatrice est debout. Il faut un médecin."], story: [
@@ -92,14 +92,14 @@ export const TALES: Record<string, Record<string, Tale>> = {
     'jaya@222': { mer: [218, "Miss All Sunday sort de la cale. Elle s'appelle Nico Robin et demande une place à bord. Puis un galion tombe du ciel, et l'aiguille du Log Pose se met à pointer vers le haut."], story: [
       [224, "À Mock Town, on rit de ceux qui parlent d'îles célestes. Bellamy frappe Luffy et Zoro. Ils ne rendent pas un seul coup : ce combat-là ne vaut rien."],
       [225, "« Les rêves des hommes ne finissent jamais ! » L'inconnu qui leur crie cela dans la rue, un gros homme édenté, n'est pas un passant comme un autre."],
-      [228, "Mont Blanc Cricket descend d'un explorateur exécuté pour mensonge. Il plonge depuis dix ans pour savoir si la cité d'or a existé. Lui les croit."],
+      [228, "Montblanc Cricket descend d'un explorateur exécuté pour mensonge. Il plonge depuis dix ans pour savoir si la cité d'or a existé. Lui les croit."],
       [232, "Bellamy vole l'or de Cricket. Luffy revient pour lui seul. Un unique coup de poing. Sa prime vient de passer à cent millions."],
       [235, "La seule route vers le ciel est une colonne d'eau qui explose vers les nuages, le Knock-Up Stream. Le Merry s'y jette, toutes voiles dehors."],
     ] },
     'skypiea@238': { mer: [236, "Le Merry monte à la verticale. Nami lit le vent, les nuages se déchirent, et de l'autre côté il y a une mer. Une mer blanche."], story: [
       [240, "Des plages de nuages, des gens avec des ailes. Tout serait parfait si ce ciel n'avait pas un Dieu. Ener entend tout, et il punit par la foudre."],
-      [255, "La terre sacrée d'Upper Yard est la moitié manquante de Jaya, projetée ici il y a quatre cents ans. Les Shandias se battent pour reprendre la terre de leurs ancêtres."],
-      [279, "Ener abat ses ennemis les uns après les autres. Sa foudre traverse Luffy sans rien lui faire. Pour la première fois de sa vie, un dieu a peur. Il avait oublié le caoutchouc."],
+      [255, "La terre sacrée d'Upper Yard est la moitié manquante de Jaya, projetée ici il y a quatre cents ans. Les Shandia se battent pour reprendre la terre de leurs ancêtres."],
+      [279, "Ener abat ses ennemis les uns après les autres. Sa foudre traverse Luffy sans rien lui faire. Pour la première fois de sa vie, un dieu a peur. Il ne savait même pas que le caoutchouc existait."],
       [292, "Il y a quatre siècles, Norland et le guerrier Calgara étaient amis. La cloche d'or devait les guider l'un vers l'autre. Ils sont morts sans s'être revus."],
       [299, "Une boule d'or au bout du bras, Luffy frappe Ener et la cloche avec lui. En bas, sur la mer, Cricket l'entend. La cité d'or existait. Elle était dans le ciel."],
     ] },
@@ -132,7 +132,7 @@ export const TALES: Record<string, Record<string, Tale>> = {
     ] },
     'thriller@443': { mer: [442, "Un navire fantôme sort de la brume. À la barre chante un squelette à coupe afro, Brook, mort il y a longtemps et ramené par son fruit du démon. Luffy lui propose aussitôt de les rejoindre."], story: [
       [446, "Brook n'a plus d'ombre. On la lui a volée. L'île qui se referme sur eux est un navire géant, celui du Grand Corsaire Gecko Moria."],
-      [456, "Moria coud les ombres volées dans des cadavres. Celle de Luffy donne vie à Oars, un géant haut comme une montagne, qui ne pense bientôt qu'à devenir pirate."],
+      [456, "Moria coud les ombres volées dans des cadavres. Celle de Luffy donne vie à Oz, un géant haut comme une montagne, qui ne pense bientôt qu'à devenir pirate."],
       [482, "Avant l'aube, l'équipage abat le géant et Moria recrache les ombres. Le soleil se lève. C'est là qu'apparaît un autre Grand Corsaire, Bartholomew Kuma, venu chercher la tête de Luffy."],
       [485, "Kuma extrait toute la douleur de Luffy et la donne à Zoro. Sanji le retrouve debout, couvert de sang. « Que s'est-il passé ici ? » « Rien. Il ne s'est rien passé. »"],
       [488, "Brook retrouve son ombre et raconte. Son équipage est mort en chantant pour une baleine nommée Laboon. Elle attend toujours, lui dit Luffy. Brook a de nouveau un but, et un capitaine."],
@@ -195,9 +195,9 @@ export const TALES: Record<string, Record<string, Tale>> = {
     ] },
     'dressrosa@701': { story: [
       [702, "Doflamingo ment, il est toujours roi. Il sait attirer Luffy : le fruit d'Ace est à gagner dans l'arène du Colisée."],
-      [717, "Dans ce pays joyeux, les jouets parlent. Ce sont des habitants transformés, que même leur famille a oubliés. Un soldat de plomb à une jambe veille sur la gladiatrice Rebecca, qui ne sait pas qu'il est son père."],
+      [717, "Dans ce pays joyeux, les jouets parlent. Ce sont des habitants transformés, que même leur famille a oubliés. Un soldat de plomb à une jambe veille sur la gladiatrice Rebecca, sans pouvoir lui dire qui il est."],
       [731, "Un homme demande à Luffy de lui laisser le fruit d'Ace. C'est Sabo, le frère qu'il croyait mort depuis douze ans. Luffy pleure comme un enfant."],
-      [743, "Usopp fait s'évanouir la fillette qui change les gens en jouets. Dix ans de souvenirs reviennent d'un coup. Tout le pays se rappelle ceux qu'il aimait."],
+      [743, "Usopp fait s'évanouir la fillette qui change les gens en jouets. Dix ans de souvenirs reviennent d'un coup. Tout le pays se rappelle ceux qu'il aimait, et Rebecca reconnaît enfin son père."],
       [767, "Law raconte Corazon, l'homme qui l'a aimé et que Doflamingo, son propre frère, a tué. Il a attendu treize ans ce jour."],
       [784, "Une cage de fils se referme sur l'île. Luffy gonfle ses muscles de Haki et rebondit : Gear Fourth."],
       [790, "Le poing de Luffy enfonce Doflamingo dans la ville. Les fils disparaissent. Dressrosa est libre."],
@@ -237,7 +237,7 @@ export const TALES: Record<string, Record<string, Tale>> = {
       [985, "C'est la fête chez Kaido. Il annonce son alliance avec Big Mom. Quelqu'un crie depuis la foule : « Mon nom est Monkey D. Luffy ! »"],
       [987, "Yamato, le fils de Kaido, a pris le nom d'Oden. Il porte des fers explosifs depuis l'enfance. Luffy les lui arrache."],
       [1000, "Sur le toit se tiennent deux Empereurs. Cinq jeunes capitaines et seconds leur font face. « Je serai le Roi des Pirates ! »"],
-      [1036, "En dessous, tout l'équipage se bat à la limite. Zoro abat King, Sanji abat Queen, Robin et Jinbe tiennent les leurs, Nami fait tomber Ulti."],
+      [1036, "En dessous, tout l'équipage se bat à la limite. Zoro abat King, Sanji abat Queen, Robin et Jinbe battent leurs adversaires, Nami fait tomber Ulti."],
       [1040, "Law et Kid précipitent Big Mom dans les profondeurs. Une Impératrice vient de tomber."],
       [1043, "Gêné par un agent du Gouvernement, Luffy prend le coup de trop. Son cœur s'arrête. Au loin, Zunesha entend un battement de tambour qu'il attend depuis huit cents ans."],
       [1044, "Luffy se relève tout blanc, hilare. Son fruit portait un autre nom, celui de Nika, le guerrier qui rendait la liberté en faisant rire. Gear Fifth."],
@@ -253,7 +253,7 @@ export const TALES: Record<string, Record<string, Tale>> = {
       [1062, "Une île de robots, de nourriture instantanée et de chaussures volantes. Le docteur Vegapunk y a partagé son esprit entre six corps."],
       [1066, "Il a poursuivi les recherches d'Ohara sur le siècle oublié. Pour cela, le Gouvernement a décidé sa mort. Il demande à Luffy de l'emmener."],
       [1070, "Rob Lucci revient, bien plus fort. Luffy aussi. En Gear Fifth, il s'amuse avec l'homme qui avait failli le tuer deux ans plus tôt."],
-      [1100, "Kizaru doit tuer son vieil ami. Un des Cinq Doyens descend en personne, saint Saturn, un monstre à pattes d'araignée."],
+      [1094, "Kizaru doit tuer son vieil ami. Un des Cinq Doyens descend en personne, saint Saturn, un monstre à pattes d'araignée."],
       [1103, "Bonney découvre toute l'histoire de Kuma, qui a tout donné pour qu'elle guérisse. Sans esprit, sans souvenir, il arrive quand même et la prend dans ses bras."],
       [1113, "Vegapunk meurt, et sa voix se met à parler au monde entier. Les mers montent. Elles monteront encore. Et le premier de tous les pirates s'appelait Joy Boy."],
       [1122, "Un robot de fer endormi depuis des siècles reconnaît Luffy et couvre sa fuite. Des géants venus d'Elbaph les attendent au large. Le vieux savant, lui, ne partira pas."],
@@ -313,7 +313,7 @@ export const TALES: Record<string, Record<string, Tale>> = {
     'reverse@100': { mer: [1101, "Bonney comprend que son père lui manque et prend la mer pour le retrouver."], story: [[1101, "La route de Bonney vers Grand Line n'est pas montrée. Le trajet part ici de South Blue."]] },
     'sabaody@498': { story: [[498, "On la remarque d'abord à table : elle mange plus que tout son équipage réuni."], [499, "Un Dragon céleste passe, et Zoro ne s'agenouille pas. Bonney se jette sur lui, joue l'enfant, simule un mort. Elle vient d'éviter l'arrivée d'un amiral."]] },
     'sorbet@597.5': { mer: [595, "Dans le Nouveau Monde, Barbe Noire la capture et veut l'échanger contre un navire de guerre. La Marine l'arrête. On la retrouvera pourtant libre, deux ans plus tard."], story: [[1098, "Gyogyo et les autres veulent tous la protéger. Elle ruse et les laisse au royaume de Sorbet. Ils y sont encore."], [1098, "Son idée : se déguiser et sauter d'un navire à l'autre, en secret, pour approcher Vegapunk. À partir d'ici, Bonney voyage sans son équipage. Oda l'a expliqué dans le SBS du tome 116."]] },
-    'marygeoise@908': { story: [[908, "Elle entre dans la Terre sainte déguisée en reine douairière, Connie. Son père y sert d'esclave, sans conscience."]] },
+    'marygeoise@908': { story: [[908, "Elle entre dans la Terre sainte déguisée en Conney, une vieille reine."], [1100, "Son père, Kuma, y sert d'esclave, sans conscience."]] },
     'egghead@1061': { mer: [1060, "Elle a réussi à monter sur un navire en route pour Egghead. Il coule. Les Mugiwara la sortent d'une colonne d'eau."], story: [[1062, "Le savant qui a transformé son père vit ici. Elle vient lui demander des comptes."], [1102, "Elle touche les souvenirs de Kuma et voit tout. L'amour, le marché, les adieux. Le jour où il a cessé d'être lui, il ne pensait qu'à elle."], [1118, "Devant Saturn, elle imagine l'avenir le plus libre possible et prend la forme de Nika, au côté de Luffy."]] },
     'elbaph@1127': { story: [[1127, "Elle arrive avec les Mugiwara et les géants, sans son équipage. Son père, brisé, est vivant et il est avec elle."]] },
   },

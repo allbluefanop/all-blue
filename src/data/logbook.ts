@@ -13,7 +13,7 @@ export const CREW_LOG: Record<string, Omit<Entry, 'berries'>[]> = {
     { ch: 68, kind: 'join', photo: 'sanji', text: "Sanji rejoint l'équipage" },
     { ch: 95, kind: 'join', photo: 'nami', text: 'Nami revient, cette fois pour de bon' },
     { ch: 153, kind: 'join', photo: 'chopper', text: "Chopper rejoint l'équipage" },
-    { ch: 218, kind: 'join', photo: 'robin', text: "Robin rejoint l'équipage" },
+    { ch: 217, kind: 'join', photo: 'robin', text: "Robin rejoint l'équipage" },
     { ch: 333, kind: 'leave', photo: 'usopp', text: "Usopp quitte l'équipage" },
     { ch: 437, kind: 'join', photo: 'franky', text: "Franky rejoint l'équipage" },
     { ch: 439, kind: 'join', photo: 'usopp', text: "Usopp s'excuse et revient" },

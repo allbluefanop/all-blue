@@ -13,8 +13,8 @@ export const PEOPLE: Record<string, [portrait: string, name: string, ch: number]
     ['sabo', "Sabo", 583],
   ],
   shells: [
-    ['koby', "Kobby", 2],
-    ['helmeppo', "Hermep", 3],
+    ['koby', "Koby", 2],
+    ['helmeppo', "Helmeppo", 3],
   ],
   shimotsuki: [
     ['zoro-roronoa', "Zoro", 5],
@@ -46,7 +46,7 @@ export const PEOPLE: Record<string, [portrait: string, name: string, ch: number]
   cocoyasi: [
     ['nami', "Nami", 70],
     ['nojiko', "Nojiko", 71],
-    ['bellemere', "Bellemere", 78],
+    ['bellemere', "Bellemère", 78],
     ['genzo', "Genzo", 72],
     ['arlong', "Arlong", 70],
     ['hatchan', "Hatchan", 71],
@@ -149,7 +149,7 @@ export const PEOPLE: Record<string, [portrait: string, name: string, ch: number]
     ['rayleigh-silvers', "Rayleigh", 501],
     ['shakuyaku', "Shakky", 499],
     ['keimi', "Camie", 497],
-    ['saint-charloss', "Charloss", 500],
+    ['saint-charloss', "Charlos", 500],
     ['borsalino', "Kizaru", 509],
   ],
   amazonlily: [
@@ -278,7 +278,7 @@ export const PEOPLE: Record<string, [portrait: string, name: string, ch: number]
   ],
   marygeoise: [
     ['imu', "Imu", 908],
-    ['saint-charloss', "Charloss", 908],
+    ['saint-charloss', "Charlos", 908],
     ['cobra-nefertari', "Cobra", 1085],
     ['shamrock-figarland', "Shamrock", 1141],
   ],
@@ -301,7 +301,7 @@ export const PEOPLE: Record<string, [portrait: string, name: string, ch: number]
     ['ulti', "Ulti", 981],
     ['page-one', "Page One", 981],
     ['black-maria', "Black Maria", 982],
-    ['who-s-who', "Who's-Who", 981],
+    ['who-s-who', "Who's Who", 981],
   ],
   kidbase: [
     ['kid-eustass', "Kid", 824],
@@ -322,7 +322,7 @@ export const PEOPLE: Record<string, [portrait: string, name: string, ch: number]
     ['teach-marshall', "Barbe Noire", 1081],
     ['garp', "Garp", 1081],
     ['kuzan', "Kuzan", 1081],
-    ['koby', "Kobby", 1081],
+    ['koby', "Koby", 1081],
     ['shiryuu', "Shiliew", 1081],
     ['catarina-devon', "Catarina Devon", 1081],
     ['burgess-jesus', "Burgess", 1081],

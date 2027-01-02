@@ -81,6 +81,19 @@ function cannon(force: number) {
   o.connect(g).connect(out); o.start(now); o.stop(now + 0.6)
 }
 
+/** Coup de paume de Kuma : un choc sourd, puis l'air qui se déchire en s'éloignant. */
+export function blow(force: number) {
+  if (!ctx || !on) return
+  const now = ctx.currentTime, out = new GainNode(ctx, { gain: force })
+  out.connect(buses.life)
+  const o = new OscillatorNode(ctx, { frequency: 78 }), g = new GainNode(ctx, { gain: 0 })
+  g.gain.setValueAtTime(0, now); g.gain.linearRampToValueAtTime(1, now + 0.012); g.gain.exponentialRampToValueAtTime(0.001, now + 0.9); o.frequency.exponentialRampToValueAtTime(27, now + 0.5)
+  o.connect(g).connect(out); o.start(now); o.stop(now + 1)
+  const src = new AudioBufferSourceNode(ctx, { buffer: noise }), f = new BiquadFilterNode(ctx, { type: 'bandpass', Q: 0.8, frequency: 1500 }), a = new GainNode(ctx, { gain: 0 })
+  a.gain.setValueAtTime(0, now); a.gain.linearRampToValueAtTime(0.5, now + 0.05); a.gain.exponentialRampToValueAtTime(0.001, now + 1.8); f.frequency.exponentialRampToValueAtTime(190, now + 1.7)
+  src.connect(f).connect(a).connect(out); src.start(now, Math.random(), 1.9)
+}
+
 export function setVolumes(v: Volumes) {
   volumes = v
   if (!ctx) return
